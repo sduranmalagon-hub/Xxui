@@ -9,6 +9,9 @@ App minimalista para registrar gastos e ingresos desde el celular, en pesos y d�
 - **Mensajes del banco**: en la app Android se leen solos (compras, pagos, transferencias, retiros y abonos; ignora códigos y promociones). En el navegador se pueden pegar.
 - **Balance** semanal y mensual: gastos, ingresos, neto, por día, por categoría, efectivo vs digital, en dólares y comercios principales. Los lunes y los primeros días del mes aparece el cierre del período anterior.
 - El chip `COP $3.951` de arriba cambia los totales entre pesos y dólares. La tasa se actualiza sola (o se fija a mano en Ajustes).
+- **Filtros** en la lista: todo, efectivo, tarjetas, cada tarjeta, ingresos, compartidos, o una categoría (tocando la leyenda).
+- **Presupuestos** por categoría y total del mes, con aviso al 80 % y al pasarse.
+- **Sin abrir la app** (Android): cada SMS del banco se registra al llegar y avisa con una notificación; los lunes y el día 1 llega el cierre de la semana y del mes.
 - Los datos se guardan solo en el celular (exportar/importar y CSV en Ajustes).
 
 ## App Android

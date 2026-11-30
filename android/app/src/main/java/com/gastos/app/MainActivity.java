@@ -51,14 +51,16 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private boolean receiverOn = false;
+    private static java.lang.ref.WeakReference<MainActivity> active = new java.lang.ref.WeakReference<>(null);
 
-    // Cuando llega un SMS con la app abierta, se revisa la bandeja un momento después
-    private final BroadcastReceiver smsReceiver = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) {
-            handler.postDelayed(() -> js("window.syncSms&&syncSms()"), 2500);
-        }
-    };
+    /** La app abierta en pantalla, o null. */
+    static MainActivity visible() { return active.get(); }
+
+    /** SMS recién llegado mientras la app está abierta. */
+    void deliverSms(String jsonList) {
+        js("window.handleBankSms&&handleBankSms(" + jsonList + ")");
+        handler.postDelayed(() -> js("window.syncSms&&syncSms()"), 3000);
+    }
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -120,6 +122,8 @@ public class MainActivity extends Activity {
 
         setContentView(web);
         web.loadUrl(BASE + queryFrom(getIntent()));
+        Notifier.channel(this);
+        DailyReceiver.schedule(this);
     }
 
     /** Convierte accesos directos (gastos://open?add=cash) o textos compartidos en parámetros de la app web. */
@@ -146,23 +150,20 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        listenSms();
+        active = new java.lang.ref.WeakReference<>(this);
         js("window.syncSms&&syncSms()");
-    }
-
-    private void listenSms() {
-        if (hasSms() && !receiverOn) {
-            IntentFilter f = new IntentFilter(Telephony.Sms.Intents.SMS_RECEIVED_ACTION);
-            if (Build.VERSION.SDK_INT >= 33) registerReceiver(smsReceiver, f, Context.RECEIVER_EXPORTED);
-            else registerReceiver(smsReceiver, f);
-            receiverOn = true;
+        // Pide una vez el permiso de notificaciones si ya se leen los SMS
+        if (Build.VERSION.SDK_INT >= 33 && hasSms() && !Notifier.allowed(this)
+                && !getSharedPreferences("widget", MODE_PRIVATE).getBoolean("askedNotif", false)) {
+            getSharedPreferences("widget", MODE_PRIVATE).edit().putBoolean("askedNotif", true).apply();
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 3);
         }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        if (receiverOn) { try { unregisterReceiver(smsReceiver); } catch (Exception ignored) {} receiverOn = false; }
+        if (active.get() == this) active = new java.lang.ref.WeakReference<>(null);
     }
 
     @SuppressWarnings("deprecation")
@@ -178,7 +179,6 @@ public class MainActivity extends Activity {
         super.onRequestPermissionsResult(code, perms, res);
         if (code == REQ_SMS) {
             boolean ok = hasSms();
-            if (ok) listenSms();
             js("window.onSmsPermission&&onSmsPermission(" + ok + ")");
         }
     }
@@ -221,8 +221,9 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void requestSmsPermission() {
-            runOnUiThread(() -> requestPermissions(
-                    new String[]{Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS}, REQ_SMS));
+            runOnUiThread(() -> requestPermissions(Build.VERSION.SDK_INT >= 33
+                    ? new String[]{Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS, Manifest.permission.POST_NOTIFICATIONS}
+                    : new String[]{Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS}, REQ_SMS));
         }
 
         /** Devuelve los SMS recibidos después de `since` (milisegundos) como JSON. */
