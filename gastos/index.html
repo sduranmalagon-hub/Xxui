@@ -717,6 +717,7 @@ function render(){
   $('heroTotal').textContent = money(mOut);
   $('heroEq').textContent = other(mOut);
   $('mascot').innerHTML = MASCOT(mIn && mOut > mIn ? 'sad' : '');
+  pushWidget(now, mOut, mIn);
   $('todayTotal').textContent = money(spent(inRange(dayStart(now), addDays(dayStart(now),1))));
   $('netTotal').textContent = (mIn-mOut<0?'−':'') + money(Math.abs(mIn-mOut));
   $('incTotal').textContent = money(mIn);
@@ -762,6 +763,20 @@ function render(){
   $('list').innerHTML = html;
 }
 
+/* Datos para los widgets de la pantalla de inicio (app Android) */
+let lastWidget = '';
+function pushWidget(now, mOut, mIn){
+  if(!NATIVE || !Android.updateWidget) return;
+  const days = {};
+  for(let i=0;i<14;i++){
+    const d = addDays(dayStart(now), -i);
+    days[`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`] = Math.round(spent(inRange(d, addDays(d,1))));
+  }
+  const data = JSON.stringify({month:`${now.getFullYear()}-${pad(now.getMonth()+1)}`, monthName:MES[now.getMonth()], monthTotal:Math.round(mOut), income:Math.round(mIn), days, view:S.view, rate:S.rate, theme:S.theme||'rosa'});
+  if(data===lastWidget) return;
+  lastWidget = data;
+  try{ Android.updateWidget(data); }catch(e){}
+}
 function groupPay(list){
   const m = {};
   list.filter(isSpend).forEach(t => { const k=payOf(t); m[k]=(m[k]||0)+copOf(t); });
@@ -883,7 +898,7 @@ function renderCats(){
 }
 function setTitle(){ $('addTitle').textContent = form.id ? 'Editar' : (form.type==='in'?'Nuevo ingreso':'Nuevo gasto'); }
 function openAdd(tx, opts={}){
-  form = tx ? {...tx, pay: payOf(tx)} : {type: opts.type||'out', pay: opts.pay || (opts.type==='in' ? (cardKeys()[0]||'digital') : 'cash'), cur:'COP', cat: opts.type==='in'?'ingreso':null, amt:'', note:'', ts:Date.now()};
+  form = tx ? {...tx, pay: payOf(tx)} : {type: opts.type||'out', pay: opts.pay || (opts.type==='in' ? (cardKeys()[0]||'digital') : 'cash'), cur:'COP', cat: opts.type==='in'?'ingreso':(opts.cat||null), amt:'', note:'', ts:Date.now()};
   setTitle();
   $('addSrc').textContent = form.src==='sms' ? 'desde SMS' : '';
   $('amt').value = form.amt ? fmtInput(String(form.amt).replace('.',',')) : '';
@@ -1359,7 +1374,7 @@ function applyTheme(){
   try{ if(NATIVE && Android.setTheme) Android.setTheme(THEME_BG[th], th!=='rojo'); }catch(e){}
   document.querySelectorAll('#themeSel button').forEach(b => b.classList.toggle('on', b.dataset.th===th));
 }
-$('themeSel').onclick = e => { const b=e.target.closest('[data-th]'); if(!b) return; S.theme=b.dataset.th; save(); applyTheme(); };
+$('themeSel').onclick = e => { const b=e.target.closest('[data-th]'); if(!b) return; S.theme=b.dataset.th; save(); applyTheme(); render(); };
 function renderSettings(){
   applyTheme();
   renderCards(); renderSwCard();
@@ -1452,7 +1467,7 @@ refreshRate();
   const sms = q.get('sms') || [q.get('title'), q.get('text')].filter(Boolean).join(' ');
   if(q.toString()) history.replaceState(null, '', location.pathname);
   if(sms) handleIncoming(sms);
-  else if(q.get('add')) openAdd(null, {pay: q.get('add')==='cash' ? 'cash' : undefined});
+  else if(q.get('add')) openAdd(null, {pay: q.get('add')==='cash' ? 'cash' : undefined, cat: CATS.some(c=>c.id===q.get('cat')) ? q.get('cat') : null});
   else if(q.get('income')) openAdd(null, {type:'in'});
   else if(q.get('paste')) { renderSmsAuto(); sheet('smsSheet', true); }
   else if(q.get('view')==='balance') showView('balance');

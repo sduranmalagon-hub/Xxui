@@ -5,4 +5,8 @@
     <string name="sc_ingreso">Ingreso</string>
     <string name="sc_ingreso_long">Nuevo ingreso</string>
     <string name="sc_balance">Balance</string>
+    <string name="wg_large">Gastos del mes</string>
+    <string name="wg_large_desc">Total del mes, hoy, gráfica de 7 días y botones para añadir</string>
+    <string name="wg_small">Gasto rápido</string>
+    <string name="wg_small_desc">Lo de hoy y un botón para añadir un gasto</string>
 </resources>

@@ -292,6 +292,12 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Recibe el resumen para los widgets de la pantalla de inicio. */
+        @JavascriptInterface
+        public void updateWidget(String json) {
+            WidgetData.save(MainActivity.this, json);
+        }
+
         /** Guarda un archivo en Descargas. */
         @JavascriptInterface
         public String saveFile(String name, String content, String mime) {
