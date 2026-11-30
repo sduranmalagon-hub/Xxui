@@ -299,6 +299,26 @@ body{padding-bottom:calc(var(--safe-b) + 110px)}
 .mission.t-m{background:var(--green);color:var(--flossy)}
 .mission.ok .bar2 i{background:var(--mellow)}
 .mission.fail{filter:saturate(.35)}
+.mission .tier{display:flex;justify-content:space-between;gap:8px}.mission .tier span:last-child{opacity:.85}
+.mission.warn .bar2 i{background:var(--hot)}
+.mission .mbtns{display:flex;gap:6px}
+.mission .st button.ghost{background:transparent;color:inherit;border-color:currentColor;border-width:2px}
+.mdots{display:flex;gap:5px;margin-top:8px}
+.mdots span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;background:rgba(255,255,255,.25);border:2px solid #141414;color:#141414}
+.mdots span.ok{background:var(--mellow)}.mdots span.fail{background:var(--red);color:#fff}.mdots span.now{background:#fff}
+.trk-top{display:flex;gap:12px;margin-bottom:12px}
+.trk-top>div{flex:1;border-radius:18px;border:2.5px solid var(--ink);padding:10px 12px;display:flex;flex-direction:column}
+.streak{background:var(--hot);color:#141414}.streak .ic{width:22px;height:22px}.streak b,.rate b{font-size:26px;line-height:1}
+.rate{background:var(--mellow);color:#141414}
+.trk-top span{font-size:11px;font-weight:800}
+.trk{display:flex;align-items:center;gap:10px;margin:8px 0}
+.trk>span{width:62px;font-size:11px;font-weight:800;color:var(--muted)}
+.trk>div{display:flex;gap:4px;flex-wrap:wrap}
+.trk i{width:15px;height:15px;border-radius:50%;border:2px solid var(--ink);background:var(--surface2);display:block}
+.trk i.ok{background:var(--green)}.trk i.fail{background:var(--red)}.trk i.now{background:var(--mellow)}
+.hist{display:flex;gap:8px;align-items:baseline;padding:7px 0;border-top:2px dotted #d9d0d4;font-size:13px;font-weight:600}
+.hist b{width:16px}.hist.ok b{color:var(--green)}.hist.fail b{color:var(--red)}
+.hist span{flex:1;min-width:0}.hist small{color:var(--muted);font-size:11px;white-space:nowrap}
 .stickers{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .sticker{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:2.5px solid var(--ink);box-shadow:0 0 0 3px #fff,2px 3px 0 3px var(--ink);position:relative}
 .sticker .ic{width:46%;height:46%}
@@ -392,6 +412,7 @@ body{padding-bottom:calc(var(--safe-b) + 110px)}
   <section class="view" id="misiones">
     <div class="top"><div class="brand d">MISIONES</div><div class="chip" id="mScore"></div></div>
     <div id="mList"></div>
+    <div class="card" id="mTrack"></div>
     <div class="card"><h3>Estampitas <span class="muted" id="mStkCount"></span></h3><div class="stickers" id="mStickers"></div></div>
     <div class="card"><h3>Personajes</h3><div class="chars" id="mChars"></div></div>
     <div class="card tipcard" id="mTip"></div>
@@ -566,57 +587,112 @@ const ICONS = {
 };
 const IC = (n, cls='') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${n==='dots'?3.2:1.9}" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[n]}"/></svg>`;
 
-/* Personajes (diseño propio): Monedita punk y los que se desbloquean con misiones */
-const EYES = (x1,x2,y,mood,fill) => `<ellipse cx="${x1}" cy="${y}" rx="8.5" ry="9.5" fill="#fff" stroke-width="3"/><ellipse cx="${x2}" cy="${y}" rx="8.5" ry="9.5" fill="#fff" stroke-width="3"/>
-  <circle cx="${x1+(mood==='sad'?-1:3)}" cy="${y+(mood==='sad'?4:2)}" r="3.4" fill="#141414" stroke="none"/><circle cx="${x2+(mood==='sad'?-1:3)}" cy="${y+(mood==='sad'?4:2)}" r="3.4" fill="#141414" stroke="none"/>
-  <path d="M${x1-8.5} ${y-1.5}a8.5 8.5 0 0 1 17 0z M${x2-8.5} ${y-1.5}a8.5 8.5 0 0 1 17 0z" fill="${fill}" stroke-width="3"/>
-  <path d="M${x1+8} ${y-3}l4-3 M${x2+8} ${y-3}l4-3" stroke-width="2.5"/>`;
-const MOUTH = (x,y,mood) => mood==='sad' ? `<path d="M${x-6} ${y+3}q6-6 12 0" stroke-width="3"/>` : `<path d="M${x-6} ${y}q7 5 13-1" stroke-width="3"/>`;
-const LEGS = (y, boots) => `<path d="M50 ${y}v18 M70 ${y}v18" stroke-width="5"/>` + (boots
-  ? `<path d="M40 ${y+14}h14v12H36v-5c0-4 2-7 4-7z M66 ${y+14}h14c2 0 4 3 4 7v5H66z" fill="#141414" stroke-width="2.5"/><path d="M44 ${y+18}h8 M68 ${y+18}h8" stroke="#fff" stroke-width="1.6"/>`
-  : `<path d="M38 ${y+18}h14c4 0 6 2.5 6 6s-2 4-6 4H38c-3.5 0-5-1.5-5-4s1.5-6 5-6z M68 ${y+18}h14c3.5 0 5 3.5 5 6s-1.5 4-5 4H68c-4 0-6-.5-6-4s2-6 6-6z" fill="#fff" stroke-width="3"/><path d="M38 ${y+24}h20 M62 ${y+24}h20" stroke="#1F6BED" stroke-width="2.5"/>`);
+/* Personajes (diseño propio): tinta negra, estilo caricatura clásica, con actitud */
+const STAR = (cx,cy,R,r) => { let d=''; for(let i=0;i<10;i++){ const a=Math.PI/5*i-Math.PI/2, k=i%2?r:R; d+=(i?'L':'M')+(cx+k*Math.cos(a)).toFixed(1)+' '+(cy+k*Math.sin(a)).toFixed(1); } return d+'z'; };
+const SVG0 = '<svg viewBox="0 0 120 140" fill="none" stroke="#141414" stroke-linecap="round" stroke-linejoin="round">';
+// ojos de mirada brava: ojo blanco, párpado a media asta, pupila de lado, ceja en V
+const GRUMPY = (x1, x2, y, mood, lid='#fff', brows=true) => {
+  const sad = mood==='sad', eye = (cx, s) => `<ellipse cx="${cx}" cy="${y}" rx="8" ry="9" fill="#fff" stroke-width="3"/>
+    <circle cx="${cx + (sad ? 0 : 2.5*s)}" cy="${y + (sad ? 3 : 2)}" r="3.6" fill="#141414" stroke="none"/>
+    <path d="M${cx-8.6} ${y-1}a8.6 8.6 0 0 1 17.2 0z" fill="${lid}" stroke-width="3"/>`;
+  const br = !brows ? '' : sad
+    ? `<path d="M${x1-9} ${y-10}l15-5 M${x2+9} ${y-10}l-15-5" stroke-width="4"/>`
+    : `<path d="M${x1-10} ${y-15}l17 6 M${x2+10} ${y-15}l-17 6" stroke-width="4.5"/>`;
+  return eye(x1, 1) + eye(x2, 1) + br;
+};
+const GLOVE = (x, y) => `<circle cx="${x}" cy="${y}" r="6.5" fill="#fff" stroke-width="3"/><path d="M${x-2.5} ${y-6}v4 M${x+1} ${y-6.3}v4" stroke-width="1.6"/>`;
+const ARM = (d) => `<path d="${d}" stroke-width="8.5"/><path d="${d}" stroke="#fff" stroke-width="3.5"/>`;
+// botas negras grandes con cordones
+const BOOT = (x, y, left) => `<g transform="translate(${x} ${y})${left ? ' scale(-1 1)' : ''}">
+  <path d="M-7 -14h14v9c9 0 14 4 14 10v5H-10v-15c0-6 2-9 3-9z" fill="#141414" stroke-width="2.5"/>
+  <path d="M-4 -11l8 3 M4 -11l-8 3 M-4 -6l8 3 M4 -6l-8 3" stroke="#fff" stroke-width="1.5"/>
+  <path d="M-10 6h31" stroke="#fff" stroke-width="2"/><path d="M14 -2q3 1 4 4" stroke="#fff" stroke-width="1.6"/></g>`;
+// tenis de bota
+const SNEAKER = (x, y, left) => `<g transform="translate(${x} ${y})${left ? ' scale(-1 1)' : ''}">
+  <path d="M-6 -12h11l9 8h3c4 0 6 3 6 6v3H-8v-12c0-3 1-5 2-5z" fill="#141414" stroke-width="2.5"/>
+  <path d="M12 -2h5c4 0 6 3 6 6H10z" fill="#fff" stroke-width="2"/>
+  <path d="M-9 5h33v4H-9z" fill="#fff" stroke-width="2.5"/>
+  <path d="M-1 -9l6 3 M5 -9l-6 3" stroke="#fff" stroke-width="1.4"/><circle cx="-3" cy="-4" r="2" fill="#fff" stroke="none"/></g>`;
+const HEEL = (x, y, left) => `<g transform="translate(${x} ${y})${left ? ' scale(-1 1)' : ''}">
+  <path d="M-6 -10c6 0 8 6 24 9v5H0l-2-4c-2 0-4 1-4 4" fill="#141414" stroke-width="2.5"/>
+  <path d="M-5 -2l-1 14" stroke-width="4"/><path d="M-8 12h5" stroke-width="3"/></g>`;
 const CHARS = {
-  moneda:{n:'Monedita', need:0, svg:(mood='') => `<svg viewBox="0 0 120 140" fill="none" stroke="#141414" stroke-linecap="round" stroke-linejoin="round">
-    ${LEGS(98,true)}
-    <path d="M20 66c-8-2-12-8-11-16" stroke-width="5"/><rect x="2" y="30" width="12" height="13" rx="6" fill="#141414"/><path d="M8 43v8" stroke-width="4"/>
-    <path d="M100 66c8 6 9 14 6 22" stroke-width="5"/><path d="M98 86h18l-2 16H100z" fill="#FF7FAB" stroke-width="3"/><path d="M101 86c0-6 12-6 12 0" stroke-width="2.5"/>
-    <circle cx="33" cy="20" r="14" fill="#FF1EC7" stroke-width="3.5"/><circle cx="87" cy="20" r="14" fill="#FF1EC7" stroke-width="3.5"/>
-    <path d="M25 14q8 4 5 12 M38 12q-4 8 4 12 M81 13q8 3 4 12 M93 14q-6 6 0 12" stroke-width="2"/>
-    <circle cx="60" cy="62" r="40" fill="#F4FF1E" stroke-width="4"/>
-    <path d="M24 50q4-24 36-26 32 2 36 26l-7-6-5 8-6-9-6 9-6-10-6 10-6-9-6 9-5-8z" fill="#FF1EC7" stroke-width="3.5"/>
-    ${EYES(48,73,62,mood,'#F4FF1E')}
-    ${MOUTH(61,84,mood)}
-    <circle cx="37" cy="76" r="4.5" fill="#FF7FAB" stroke="none"/><circle cx="85" cy="74" r="4.5" fill="#FF7FAB" stroke="none"/>
-    <path d="M58 92l3 4 3-4" stroke-width="2.5"/>
+  moneda:{n:'Monedita', need:0, svg:(mood='') => `${SVG0}
+    <path d="M52 92q-2 10 0 22 M68 92q2 10 0 22" stroke-width="4.5"/>
+    ${BOOT(46,122,true)}${BOOT(74,122,false)}
+    ${ARM('M24 70q-14 4-14 20')}${GLOVE(10,93)}
+    ${ARM('M96 66q14-6 12-24')}${GLOVE(108,40)}
+    <path d="M26 40C12 34 2 46 4 66c6-9 13-14 22-16z M94 40c14-6 24 6 22 26-6-9-13-14-22-16z" fill="#141414" stroke-width="2.5"/>
+    <path d="M22 43l6 4 M98 43l-6 4" stroke="#FF1EC7" stroke-width="5"/>
+    <circle cx="64" cy="62" r="38" fill="#141414" stroke="none"/>
+    <circle cx="60" cy="58" r="38" fill="#fff" stroke-width="4"/>
+    <circle cx="60" cy="58" r="30" stroke="#BDBDBD" stroke-width="3" stroke-dasharray="2 5"/>
+    <path d="M23 50q0-32 37-32 37 0 37 32-7-7-15-6l-5-10-6 9-6-11-5 11-6-11-5 11-6-9-5 10c-8-1-12 1-15 6z" fill="#141414" stroke-width="2.5"/>
+    <rect x="31" y="51" width="24" height="20" rx="7" fill="#fff" stroke-width="5.5"/><rect x="65" y="51" width="24" height="20" rx="7" fill="#fff" stroke-width="5.5"/><path d="M55 60h10" stroke-width="4.5"/>
+    ${GRUMPY(43, 77, 62, mood, '#fff', false)}
+    <path d="M34 58l12 2 M86 58l-12 2" stroke-width="4"/><path d="M52 57l5-4 M86 57l5-4" stroke-width="3"/>
+    <path d="${mood==='sad' ? 'M30 47l16 4 M90 47l-16 4' : 'M29 41l18 6 M91 41l-18 6'}" stroke-width="5"/>
+    <path d="${mood==='sad' ? 'M51 84q9-7 18 0q-9 3-18 0z' : 'M51 81q9-5 18 0q-9 7-18 0z'}" fill="#141414" stroke-width="2"/>
   </svg>`},
-  billete:{n:'Billete', need:3, svg:(mood='') => `<svg viewBox="0 0 120 140" fill="none" stroke="#141414" stroke-linecap="round" stroke-linejoin="round">
-    ${LEGS(96,false)}
-    <path d="M14 70c-8 4-10 12-6 20 M106 64c8-4 10-12 7-20" stroke-width="5"/><circle cx="8" cy="92" r="5" fill="#fff" stroke-width="3"/><circle cx="113" cy="42" r="5" fill="#fff" stroke-width="3"/>
-    <rect x="12" y="34" width="96" height="64" rx="8" fill="#5EC46A" stroke-width="4" transform="rotate(-4 60 66)"/>
-    <rect x="22" y="43" width="76" height="46" rx="5" stroke-width="2.5" stroke-dasharray="4 4" transform="rotate(-4 60 66)"/>
-    <text x="22" y="54" font-size="13" font-weight="900" fill="#141414" stroke="none" transform="rotate(-4 60 66)">$</text><text x="90" y="92" font-size="13" font-weight="900" fill="#141414" stroke="none" transform="rotate(-4 60 66)">$</text>
-    ${EYES(48,72,62,mood,'#5EC46A')}${MOUTH(60,82,mood)}
-    <circle cx="36" cy="76" r="4.5" fill="#FF7FAB" stroke="none"/><circle cx="84" cy="73" r="4.5" fill="#FF7FAB" stroke="none"/>
+  billete:{n:'Billete', need:3, svg:(mood='') => `${SVG0}
+    <path d="M50 96v16 M70 96v16" stroke-width="4.5"/>
+    ${SNEAKER(46,124,true)}${SNEAKER(74,124,false)}
+    <g transform="rotate(-4 60 64)">
+      <path d="M18 35l6-14 6 14z M32 35l6-16 6 16z M46 35l6-17 6 17z M60 35l6-17 6 17z M74 35l6-16 6 16z M88 35l6-14 6 14z" fill="#141414" stroke-width="2"/>
+      <rect x="18" y="38" width="92" height="60" rx="7" fill="#141414" stroke="none"/>
+      <rect x="14" y="34" width="92" height="60" rx="7" fill="#fff" stroke-width="4"/>
+      <rect x="22" y="42" width="76" height="44" rx="5" stroke="#BDBDBD" stroke-width="3" stroke-dasharray="3 4"/>
+      <text x="22" y="56" font-size="14" font-weight="900" fill="#116B09" stroke="none">$</text><text x="88" y="88" font-size="14" font-weight="900" fill="#116B09" stroke="none">$</text>
+    </g>
+    ${ARM('M18 62q-14 6-12 26')}${GLOVE(6,90)}
+    <path d="M8 74c0-2 3-2 3 0 0-2 3-2 3 0 0 2-3 4-3 4s-3-2-3-4z" fill="#141414" stroke="none"/><path d="M5 82l4 1" stroke-width="1.5"/>
+    ${ARM('M102 60q14 4 12 22')}
+    <rect x="107" y="74" width="12" height="6" rx="2" fill="#141414" stroke="none"/><path d="M109 74l1.5-3 1.5 3 M113 74l1.5-3 1.5 3" fill="#141414" stroke-width="1.4"/>
+    <path d="M110 66l2 2 M112 64l-2 4" stroke-width="1.5"/>
+    <path d="M113 86q-10 0-14 8" stroke-width="3"/>${GLOVE(114,84)}
+    <path d="M92 94h22l-3 24H95z" fill="#fff" stroke-width="3"/><path d="M96 100h14" stroke="#BDBDBD" stroke-width="3"/>
+    <path d="M96 118v6 M110 118v8" stroke-width="1.6"/><path d="${STAR(96,128,4.5,1.9)}" fill="#141414" stroke="none"/><circle cx="110" cy="129" r="3" stroke-width="2"/>
+    <path d="M26 92q14 18 34 8" stroke="#141414" stroke-width="4" stroke-dasharray="4 3"/>
+    ${GRUMPY(48, 72, 62, mood)}
+    <path d="${mood==='sad' ? 'M53 82q7-6 14 0' : 'M52 80q8 3 16-2'}" stroke-width="3.5"/><path d="M67 79l3-2" stroke-width="2.5"/>
   </svg>`},
-  tarjeta:{n:'Tarjetín', need:6, svg:(mood='') => `<svg viewBox="0 0 120 140" fill="none" stroke="#141414" stroke-linecap="round" stroke-linejoin="round">
-    ${LEGS(96,false)}
-    <path d="M14 72c-8 2-11 10-8 18 M106 60c8-6 10-14 6-22" stroke-width="5"/><circle cx="7" cy="92" r="5" fill="#fff" stroke-width="3"/><circle cx="112" cy="36" r="5" fill="#fff" stroke-width="3"/>
-    <rect x="12" y="32" width="96" height="66" rx="11" fill="#1F6BED" stroke-width="4" transform="rotate(5 60 65)"/>
-    <path d="M14 46h94" stroke="#141414" stroke-width="9" transform="rotate(5 60 65)"/>
-    <rect x="22" y="58" width="18" height="13" rx="3" fill="#F4FF1E" stroke-width="2.5" transform="rotate(5 60 65)"/>
-    ${EYES(60,84,70,mood,'#1F6BED')}${MOUTH(72,89,mood)}
-    <circle cx="96" cy="84" r="4.5" fill="#FF7FAB" stroke="none"/>
+  tarjeta:{n:'Tarjetín', need:6, svg:(mood='') => `${SVG0}
+    <path d="M52 98v16 M68 98v16" stroke-width="4"/>
+    ${HEEL(48,124,true)}${HEEL(72,124,false)}
+    ${ARM('M14 70q-12 8-8 22')}${GLOVE(7,94)}
+    ${ARM('M106 70q12 8 8 22')}${GLOVE(113,94)}
+    <rect x="16" y="38" width="96" height="62" rx="11" fill="#141414" stroke="none"/>
+    <rect x="12" y="34" width="96" height="62" rx="11" fill="#fff" stroke-width="4"/>
+    <rect x="20" y="76" width="18" height="13" rx="3" fill="#D9D9D9" stroke-width="2.5"/><path d="M20 82.5h18 M29 76v13" stroke-width="1.5"/>
+    <path d="M44 88h40 M44 82h28" stroke="#BDBDBD" stroke-width="3"/>
+    <path d="M22 36h76v10l-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4z" fill="#141414" stroke-width="2"/>
+    <path d="M12 50Q12 10 60 10t48 40" stroke-width="6"/>
+    <rect x="3" y="44" width="15" height="24" rx="7" fill="#FF1EC7" stroke-width="3"/><rect x="102" y="44" width="15" height="24" rx="7" fill="#FF1EC7" stroke-width="3"/>
+    <path d="${STAR(46,63,13,6.5)}" fill="#fff" stroke-width="4"/><path d="${STAR(76,63,13,6.5)}" fill="#fff" stroke-width="4"/><path d="M57 61h8" stroke-width="3.5"/>
+    <circle cx="${mood==='sad'?45:48}" cy="${mood==='sad'?66:64}" r="3.4" fill="#141414" stroke="none"/><circle cx="${mood==='sad'?75:78}" cy="${mood==='sad'?66:64}" r="3.4" fill="#141414" stroke="none"/>
+    <path d="${mood==='sad' ? 'M54 84q6-6 12 0' : 'M54 81q6 3 12-1'}" stroke-width="3.5"/>
   </svg>`},
-  osito:{n:'Osito gomita', need:10, svg:(mood='') => `<svg viewBox="0 0 120 140" fill="none" stroke="#141414" stroke-linecap="round" stroke-linejoin="round">
-    <ellipse cx="44" cy="128" rx="12" ry="8" fill="#FF4283" stroke-width="3.5"/><ellipse cx="76" cy="128" rx="12" ry="8" fill="#FF4283" stroke-width="3.5"/>
-    <ellipse cx="60" cy="98" rx="30" ry="30" fill="#FF4283" stroke-width="4"/>
-    <ellipse cx="28" cy="92" rx="9" ry="14" fill="#FF4283" stroke-width="3.5" transform="rotate(25 28 92)"/><ellipse cx="92" cy="92" rx="9" ry="14" fill="#FF4283" stroke-width="3.5" transform="rotate(-25 92 92)"/>
-    <circle cx="34" cy="20" r="11" fill="#FF4283" stroke-width="3.5"/><circle cx="86" cy="20" r="11" fill="#FF4283" stroke-width="3.5"/>
-    <circle cx="60" cy="48" r="32" fill="#FF4283" stroke-width="4"/>
-    <ellipse cx="60" cy="60" rx="13" ry="9" fill="#FF7FAB" stroke="none"/>
-    <path d="M40 26q6-6 12-5" stroke="#fff" stroke-width="3"/><path d="M44 86q4-6 10-6" stroke="#fff" stroke-width="3"/>
-    ${EYES(48,72,44,mood,'#FF4283')}
-    <path d="M57 56h6l-3 3z" fill="#141414" stroke-width="2"/>${MOUTH(60,64,mood)}
+  osito:{n:'Osito gomita', need:10, svg:(mood='') => `${SVG0}
+    <path d="M50 116v6 M70 116v6" stroke-width="4.5"/>
+    ${BOOT(46,128,true)}${BOOT(74,128,false)}
+    <path d="M42 24l-2-20 8 13 4-17 6 16 6-15 3 16 8-11-2 18z" fill="#141414" stroke-width="2.5"/>
+    <circle cx="34" cy="24" r="11" fill="#fff" stroke-width="3.5"/><circle cx="86" cy="24" r="11" fill="#fff" stroke-width="3.5"/>
+    <ellipse cx="64" cy="94" rx="28" ry="26" fill="#141414" stroke="none"/>
+    <ellipse cx="60" cy="90" rx="28" ry="26" fill="#fff" stroke-width="4"/>
+    ${ARM('M34 84q-12 6-10 20')}${GLOVE(24,106)}
+    <circle cx="64" cy="54" r="30" fill="#141414" stroke="none"/>
+    <circle cx="60" cy="50" r="30" fill="#fff" stroke-width="4"/>
+    <path d="M40 34q5-5 11-5 M42 80q4-5 9-5" stroke="#BDBDBD" stroke-width="3"/>
+    ${GRUMPY(48, 72, 48, mood)}
+    <ellipse cx="60" cy="63" rx="9" ry="6" fill="#EDEDED" stroke-width="2"/><path d="M57 60h6l-3 3z" fill="#141414" stroke-width="2"/>
+    <path d="M57.5 66a3 3 0 1 0 5 0" stroke-width="2"/>
+    <path d="${mood==='sad' ? 'M54 74q6-4 12 0' : 'M54 72q6 3 12-1'}" stroke-width="3"/>
+    <circle cx="24" cy="31" r="3.5" stroke-width="2.2"/><circle cx="26" cy="23" r="1.8" fill="#141414" stroke="none"/>
+    <path d="M80 36a3.5 3.5 0 1 1 5 4" stroke-width="2.2"/>
+    ${ARM('M86 84q12 0 14-12')}
+    <g transform="rotate(14 102 72)"><rect x="92" y="50" width="22" height="38" rx="5" fill="#141414" stroke-width="2.5"/><rect x="95" y="55" width="16" height="26" rx="2" fill="#518DFF" stroke="none"/>
+    <path d="${STAR(103,66,5,2.2)}" fill="#fff" stroke="none"/><circle cx="103" cy="84" r="1.5" fill="#fff" stroke="none"/></g>${GLOVE(100,72)}
+    <path d="M116 44l3-4 M117 52l4-1" stroke-width="2.2"/>
   </svg>`},
 };
 const MASCOT = mood => (CHARS[S.char] || CHARS.moneda).svg(mood);
@@ -1014,29 +1090,67 @@ function renderBudCard(){
 }
 function budgetToasts(){ const a = checkBudgets(); if(a.length) setTimeout(() => toast(a[0].title + ' · ' + a[0].text), 3500); }
 
-/* ---- Misiones ---- */
+/* ---- Misiones ----
+   Dinámicas: se eligen entre las que aplican a tus hábitos reales (últimos 28 días).
+   Realistas: los topes salen de tu propio promedio y se ajustan: si cumples, la próxima es un poco más exigente; si no, más fácil.
+   Con seguimiento: progreso en vivo, racha diaria, historial y avisos. */
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const usd = n => n * S.rate;
-const CAFE = /caf[eé]|coffee|tostao|juan valdez|starbucks|cafeter|oma\b|amor perfecto/i;
-function capFor(cat, base){
-  const now = new Date(), l = inRange(addDays(dayStart(now),-30), dayStart(now)).filter(t => t.cat===cat), sp = spent(l);
-  const days = new Set(l.filter(isSpend).map(t => ymd(new Date(t.ts)))).size;
-  return days >= 3 ? Math.max(5000, Math.round(sp/days*0.85/1000)*1000) : base;
+const CAFE = /caf[eé]|coffee|tostao|juan valdez|starbucks|cafeter|amor perfecto/i;
+const DELIVERY = /rappi|ifood|didi food|domicil|uber eats|pedidos ?ya|merqueo/i;
+const round1k = v => Math.max(1000, Math.round(v/1000)*1000);
+const lvl = id => (S.missions.lvl||{})[id] ?? 0.9;
+const textOf = t => (t.merchant||'')+' '+(t.note||'');
+// historial reciente (28 días antes de `ref`)
+function habits(ref){
+  const a = addDays(dayStart(ref), -28), l = inRange(a, dayStart(ref)).filter(isSpend);
+  const byDay = {}; l.forEach(t => { const k = ymd(new Date(t.ts)); byDay[k] = (byDay[k]||0) + copOf(t); });
+  const dayTotals = Object.values(byDay).sort((x,y)=>x-y);
+  const cat = c => { const lc = l.filter(t => t.cat===c), days = new Set(lc.map(t => ymd(new Date(t.ts)))).size, tot = lc.reduce((s,t)=>s+copOf(t),0); return {days, tot, perDay: days ? tot/days : 0, perWeek: tot/4}; };
+  return {
+    l, cat, dayTotals,
+    medianDay: dayTotals.length ? dayTotals[Math.floor(dayTotals.length/2)] : 0,
+    cafe: l.filter(t => CAFE.test(textOf(t))).length,
+    delivery: l.filter(t => DELIVERY.test(textOf(t))).length,
+    credit: l.filter(t => (S.cards[payOf(t)]||{}).kind==='cred').length,
+    weeks: [0,1,2,3].map(i => spent(inRange(addDays(weekStart(ref), -7*(i+1)), addDays(weekStart(ref), -7*i)))).filter(v => v>0),
+  };
 }
+const CAP = (id, ic, cat, label) => ({id, ic, kind:'cap', cat,
+  elig: h => h.cat(cat).days >= 3,
+  make: h => ({x: round1k(h.cat(cat).perDay * lvl(id))}),
+  t: m => `${label}: máximo ${money(m.x)} hoy`});
 const MISSIONS = {
   d:{label:'Misión diaria', pool:[
-    {id:'transporte', ic:'car', t:m => `Máximo ${money(m.x)} en transporte hoy`, x:() => capFor('transporte', 15000), kind:'cap', cat:'transporte'},
-    {id:'comida', ic:'burger', t:m => `Solo ${money(m.x)} para comer hoy`, x:() => capFor('comida', 30000), kind:'cap', cat:'comida'},
-    {id:'cafe', ic:'coffee', t:() => 'Café en casa: nada de café afuera hoy', kind:'nocafe'},
-    {id:'descuento', ic:'star', t:() => 'Consigue un descuento en una compra', kind:'manual'}]},
+    CAP('d_comida','burger','comida','Comida'),
+    CAP('d_transporte','car','transporte','Transporte'),
+    CAP('d_ocio','drink','ocio','Salidas'),
+    CAP('d_compras','bag','compras','Compras'),
+    {id:'d_total', ic:'coins', kind:'cap', cat:null, elig: h => h.dayTotals.length >= 5, make: h => ({x: round1k(h.medianDay * lvl('d_total'))}), t: m => `Gasta máximo ${money(m.x)} en todo el día`},
+    {id:'d_cafe', ic:'coffee', kind:'none', re:CAFE, elig: h => h.cafe >= 2, t: () => 'Café de casa: hoy no compres café afuera'},
+    {id:'d_domicilios', ic:'house', kind:'none', re:DELIVERY, elig: h => h.delivery >= 2, t: () => 'Día sin domicilios: cocina o come en casa'},
+    {id:'d_credito', ic:'card', kind:'nocredit', elig: h => h.credit >= 2, t: () => 'Hoy nada con la tarjeta de crédito'},
+    {id:'d_almuerzo', ic:'heart', kind:'manual', t: () => 'Lleva almuerzo o snack de casa'},
+    {id:'d_descuento', ic:'star', kind:'manual', t: () => 'Consigue un descuento o compra en promoción'},
+  ]},
   w:{label:'Misión semanal', pool:[
-    {id:'ahorro10', ic:'piggy', t:() => `Ahorra ${fmtCur(10,'USD')}: gasta menos que la semana pasada`, kind:'saveUSD', ok:pr => pr.prevOut > usd(10)},
-    {id:'mercado50', ic:'cart', t:() => `Mercado por menos de ${fmtCur(50,'USD')} esta semana`, kind:'capusd', cat:'mercado', usd:50},
-    {id:'plan0', ic:'heart', t:() => 'Haz un plan de $0 (sin gastar) con alguien', kind:'manual'}]},
+    {id:'w_ahorro', ic:'piggy', kind:'capP', cat:null, elig: h => h.weeks[0] > usd(25), make: h => ({x: round1k(h.weeks[0] - usd(10)), ref: h.weeks[0]}), t: m => `Ahorra ${fmtCur(10,'USD')}: gasta menos de ${money(m.x)} esta semana`},
+    {id:'w_total', ic:'coins', kind:'capP', cat:null, elig: h => h.weeks.length >= 2, make: h => ({x: round1k(h.weeks.reduce((a,b)=>a+b,0)/h.weeks.length * lvl('w_total'))}), t: m => `Semana tranqui: máximo ${money(m.x)} en total`},
+    {id:'w_mercado', ic:'cart', kind:'capP', cat:'mercado', elig: h => h.cat('mercado').days >= 1, make: h => ({x: round1k(Math.min(usd(50), h.cat('mercado').perWeek ? h.cat('mercado').perWeek * lvl('w_mercado') : usd(50)))}), t: m => `Mercado por máximo ${money(m.x)} esta semana`},
+    {id:'w_comida', ic:'burger', kind:'capP', cat:'comida', elig: h => h.cat('comida').days >= 4, make: h => ({x: round1k(h.cat('comida').perWeek * lvl('w_comida'))}), t: m => `Comida afuera: máximo ${money(m.x)} esta semana`},
+    {id:'w_dias', ic:'star', kind:'days', cats:['comida','ocio','compras'], n:3, t: m => `${m.n} días sin gastar en comida afuera, salidas ni compras`},
+    {id:'w_domicilios', ic:'house', kind:'count', re:DELIVERY, elig: h => h.delivery >= 3, make: h => ({n: Math.max(1, Math.floor(h.delivery/4 * 0.6))}), t: m => `Máximo ${m.n} domicilio${m.n>1?'s':''} esta semana`},
+    {id:'w_plan0', ic:'heart', kind:'manual', t: () => 'Haz un plan de $0 con alguien (parque, cine en casa, caminata)'},
+  ]},
   m:{label:'Misión mensual', pool:[
-    {id:'ahorro10p', ic:'gem', t:() => 'Ahorra el 10 % de tus ingresos este mes', kind:'savePct'},
-    {id:'ingresos5', ic:'trophy', t:() => 'Gana 5 % más que el mes pasado', kind:'income5', ok:pr => pr.prevIn > 0},
-    {id:'sincredito', ic:'fire', t:() => 'Desintoxicación: no uses la tarjeta de crédito', kind:'nocredit'}]},
+    {id:'m_ahorro', ic:'gem', kind:'save', pct:.10, elig: (h,pr) => pr.prevIn > 0, t: () => 'Ahorra el 10 % de tus ingresos este mes'},
+    {id:'m_menos', ic:'piggy', kind:'capP', cat:null, elig: (h,pr) => pr.prevOut > 0, make: (h,pr) => ({x: round1k(pr.prevOut*0.95), ref: pr.prevOut}), t: m => `Gasta 5 % menos que el mes pasado: máximo ${money(m.x)}`},
+    {id:'m_ingresos', ic:'trophy', kind:'income', elig: (h,pr) => pr.prevIn > 0, make: (h,pr) => ({x: round1k(pr.prevIn*1.05)}), t: m => `Ingresos 5 % arriba: llega a ${money(m.x)}`},
+    {id:'m_credito', ic:'fire', kind:'nocredit', elig: h => h.credit >= 1, t: () => 'Desintoxicación: un mes sin tarjeta de crédito'},
+    {id:'m_subs', ic:'repeat', kind:'capP', cat:'subs', elig: (h,pr) => pr.prevSubs > 0, make: (h,pr) => ({x: round1k(pr.prevSubs*0.9)}), t: m => `Suscripciones: máximo ${money(m.x)} (cancela una que no uses)`},
+    {id:'m_registro', ic:'book', kind:'logdays', n:20, t: m => `Registra tus gastos al menos ${m.n} días del mes`},
+    {id:'m_presupuestos', ic:'target', kind:'budgets', elig: () => Object.keys(S.budgets||{}).length > 0, t: () => 'Cumple todos tus presupuestos del mes'},
+  ]},
 };
 const STICKERS = [['coffee','#FF7FAB','Café'],['star','#F4FF1E','Estrella'],['piggy','#FF7FAB','Alcancía'],['plant','#7ED07A','Planta'],['heart','#FF4283','Corazón'],['trophy','#F4FF1E','Trofeo'],['fire','#FF1EC7','Racha'],['gem','#518DFF','Joya']];
 const TIPS = [
@@ -1054,75 +1168,145 @@ const TIPS = [
   'Un plan de $0 (parque, cine en casa, caminar) también cuenta como plan.',
 ];
 function periodOf(tier, d=new Date()){
-  if(tier==='d'){ const a = dayStart(d); return {key:'d:'+ymd(a), a, b:addDays(a,1)}; }
-  if(tier==='w'){ const a = weekStart(d); return {key:'w:'+ymd(a), a, b:addDays(a,7)}; }
-  const a = monthStart(d); return {key:'m:'+monthKey(a), a, b:addMonths(a,1)};
+  if(tier==='d'){ const a = dayStart(d); return {tier, key:'d:'+ymd(a), a, b:addDays(a,1)}; }
+  if(tier==='w'){ const a = weekStart(d); return {tier, key:'w:'+ymd(a), a, b:addDays(a,7)}; }
+  const a = monthStart(d); return {tier, key:'m:'+monthKey(a), a, b:addMonths(a,1)};
 }
+const periodFromKey = key => periodOf(key[0], new Date(key.slice(2).length===7 ? key.slice(2)+'-01T12:00' : key.slice(2)+'T12:00'));
 function prevInfo(tier, a){
-  const pa = tier==='w' ? addDays(a,-7) : addMonths(a,-1), l = inRange(pa, a);
-  return {prevOut: spent(l), prevIn: earned(l)};
+  const pa = tier==='w' ? addDays(a,-7) : tier==='m' ? addMonths(a,-1) : addDays(a,-1), l = inRange(pa, a);
+  return {prevOut: spent(l), prevIn: earned(l), prevSubs: spent(l.filter(t => t.cat==='subs'))};
+}
+const defOf = (tier, id) => MISSIONS[tier].pool.find(m => m.id===id);
+function pickMission(tier, per, avoid=[]){
+  const h = habits(per.a), pr = prevInfo(tier, per.a);
+  let pool = MISSIONS[tier].pool.filter(m => !m.elig || m.elig(h, pr));
+  if(!pool.length) pool = MISSIONS[tier].pool.filter(m => !m.elig);
+  // no repetir la del periodo anterior ni las descartadas
+  const prevKey = periodOf(tier, addDays(per.a, -1)).key, prevId = (S.missions.pick[prevKey]||{}).id;
+  const fresh = pool.filter(m => m.id!==prevId && !avoid.includes(m.id));
+  if(fresh.length) pool = fresh;
+  // primero las que se miden solas; las manuales entran 1 de cada 4 veces
+  const auto = pool.filter(m => m.kind!=='manual'), seed = Math.abs(parseInt(hash(per.key + avoid.join())));
+  if(auto.length && seed % 4) pool = auto;
+  const m = pool[seed % pool.length];
+  return {id:m.id, ...(m.make ? m.make(h, pr) : {}), ...(m.n && !m.make ? {n:m.n} : {})};
 }
 function missionFor(tier, per){
-  const M = S.missions;
-  if(!M.pick[per.key]){
-    const pr = prevInfo(tier, per.a);
-    const pool = MISSIONS[tier].pool.filter(m => !m.ok || m.ok(pr));
-    const m = pool[Math.abs(parseInt(hash(per.key)))%pool.length];
-    M.pick[per.key] = {id:m.id, x: m.x ? m.x() : null};
-    save();
-  }
-  const pk = M.pick[per.key];
-  return {...MISSIONS[tier].pool.find(m => m.id===pk.id), x:pk.x};
+  if(!S.missions.pick[per.key]){ S.missions.pick[per.key] = pickMission(tier, per); save(); }
+  const pk = S.missions.pick[per.key];
+  return {...defOf(tier, pk.id), ...pk, key:per.key};
 }
-// estado: ok / fail / run, con progreso 0..1 y texto
-function evalMission(tier, per, m, final){
-  const l = inRange(per.a, per.b), key = per.key;
-  const res = S.missions.res[key];
-  if(res) return {st:res, p:res==='ok'?1:0, txt: res==='ok'?'¡Lograda!':'No se logró'};
+function swapMission(key){
+  const per = periodFromKey(key), old = S.missions.pick[key];
+  if(!old || S.missions.res[key] || (S.missions.swapped||{})[key]) return;
+  S.missions.swapped = S.missions.swapped || {}; S.missions.swapped[key] = 1;
+  S.missions.pick[key] = pickMission(per.tier, per, [old.id]);
+  save(); renderMissions(); toast('Misión cambiada');
+}
+// Estado: ok / fail / run · progreso 0..1 · texto · puntos por día (semanal)
+function evalMission(m, per, final){
+  const l = inRange(per.a, per.b), res = S.missions.res[per.key];
+  if(res) return {st:res, p: res==='ok' ? 1 : (m._p||1), txt: res==='ok' ? '¡Lograda!' : 'No se logró'};
+  const frac = Math.min(1, Math.max(0, (Date.now() - per.a) / (per.b - per.a)));
+  const sumC = (list, cat) => spent(cat ? list.filter(t => t.cat===cat) : list);
   switch(m.kind){
-    case 'cap': { const sp = spent(l.filter(t => t.cat===m.cat)); return sp > m.x ? {st:'fail', p:1, txt:`Te pasaste: ${money(sp)}`} : {st: final?'ok':'run', p:sp/m.x, txt:`Llevas ${money(sp)} de ${money(m.x)}`}; }
-    case 'nocafe': { const c = l.filter(t => isSpend(t) && CAFE.test((t.merchant||'')+' '+(t.note||''))); return c.length ? {st:'fail', p:1, txt:'Hubo café afuera'} : {st: final?'ok':'run', p: final?1:.5, txt:'Vas bien, sin café afuera'}; }
-    case 'manual': return S.missions.manual[key] ? {st:'ok', p:1, txt:'¡Lograda!'} : {st: final?'fail':'run', p:0, txt:'', btn:true};
-    case 'saveUSD': { const {prevOut} = prevInfo(tier, per.a), goal = prevOut - usd(10), sp = spent(l); return sp > goal ? {st: final?'fail':'run', p:1, txt:`Llevas ${money(sp)} · meta: menos de ${money(goal)}`, warn:true} : {st: final?'ok':'run', p: goal ? sp/goal : 0, txt:`Llevas ${money(sp)} de ${money(goal)}`}; }
-    case 'capusd': { const sp = spent(l.filter(t => t.cat===m.cat)), x = usd(m.usd); return sp > x ? {st:'fail', p:1, txt:`Te pasaste: ${money(sp)}`} : {st: final?'ok':'run', p: sp/x, txt:`Llevas ${money(sp)} de ${money(x)}`}; }
-    case 'savePct': { const inc = earned(l), sp = spent(l), sv = inc - sp, goal = inc*0.1; return {st: final ? (inc>0 && sv>=goal ? 'ok':'fail') : 'run', p: goal>0 ? Math.max(0,Math.min(1, sv/goal)) : 0, txt: inc ? `Ahorro ${money(Math.max(0,sv))} de ${money(goal)}` : 'Aún no hay ingresos este mes'}; }
-    case 'income5': { const {prevIn} = prevInfo(tier, per.a), inc = earned(l), goal = prevIn*1.05; return inc >= goal ? {st:'ok', p:1, txt:'¡Lograda!'} : {st: final?'fail':'run', p: inc/goal, txt:`${money(inc)} de ${money(goal)}`}; }
-    case 'nocredit': { const used = l.some(t => isSpend(t) && (S.cards[payOf(t)]||{}).kind==='cred'); return used ? {st:'fail', p:1, txt:'Usaste la tarjeta de crédito'} : {st: final?'ok':'run', p: (Date.now()-per.a)/(per.b-per.a), txt:'Sin crédito hasta ahora'}; }
+    case 'cap': case 'capP': {
+      const sp = sumC(l, m.cat);
+      if(sp > m.x) return {st:'fail', p:1, txt:`Te pasaste: ${money(sp)} de ${money(m.x)}`};
+      const pace = per.tier!=='d' && frac > .15 ? ` · a este ritmo: ${money(sp/frac)}` : '';
+      return {st: final?'ok':'run', p: sp/m.x, txt:`Llevas ${money(sp)} · te quedan ${money(m.x-sp)}${pace}`, warn: sp/m.x > .8};
+    }
+    case 'none': { const hit = l.filter(t => isSpend(t) && m.re.test(textOf(t))); return hit.length ? {st:'fail', p:1, txt:`Hubo ${hit.length} compra${hit.length>1?'s':''}: ${esc((hit[0].merchant||hit[0].note||'').slice(0,24))}`} : {st: final?'ok':'run', p: frac, txt:'Vas bien, sigue así'}; }
+    case 'nocredit': { const hit = l.filter(t => isSpend(t) && (S.cards[payOf(t)]||{}).kind==='cred'); return hit.length ? {st:'fail', p:1, txt:'Se usó la tarjeta de crédito'} : {st: final?'ok':'run', p: frac, txt:`Sin crédito ${per.tier==='d'?'hoy':'hasta ahora'}`}; }
+    case 'manual': return S.missions.manual[per.key] ? {st:'ok', p:1, txt:'¡Lograda!'} : {st: final?'fail':'run', p:0, txt:'Márcala cuando la cumplas', btn:true};
+    case 'days': {
+      const today = +dayStart(new Date()), dots = []; let good = 0, left = 0;
+      for(let d = new Date(per.a); d < per.b; d = addDays(d,1)){
+        const sp = spent(inRange(d, addDays(d,1)).filter(t => m.cats.includes(t.cat)));
+        if(+d < today){ if(!sp){ good++; dots.push('ok'); } else dots.push('fail'); }
+        else if(+d===today){ if(sp) dots.push('fail'); else { dots.push('now'); left++; } }
+        else { dots.push(''); left++; }
+      }
+      if(good >= m.n) return {st:'ok', p:1, txt:'¡Lograda!', dots};
+      if(good + left < m.n) return {st:'fail', p:good/m.n, txt:`${good} de ${m.n} días: ya no alcanza esta semana`, dots};
+      return {st: final ? (good>=m.n?'ok':'fail') : 'run', p: good/m.n, txt:`${good} de ${m.n} días logrados`, dots};
+    }
+    case 'count': { const n = l.filter(t => isSpend(t) && DELIVERY.test(textOf(t))).length; return n > m.n ? {st:'fail', p:1, txt:`Van ${n} domicilios`} : {st: final?'ok':'run', p: n/m.n, txt:`Van ${n} de ${m.n}`}; }
+    case 'save': { const inc = earned(l), sv = inc - spent(l), goal = inc * m.pct; return {st: final ? (inc>0 && sv>=goal ? 'ok' : 'fail') : 'run', p: goal>0 ? Math.max(0, Math.min(1, sv/goal)) : 0, txt: inc ? `Te sobran ${money(Math.max(0,sv))} · meta ${money(goal)}` : 'Aún no registras ingresos este mes'}; }
+    case 'income': { const inc = earned(l); return inc >= m.x ? {st:'ok', p:1, txt:'¡Lograda!'} : {st: final?'fail':'run', p: inc/m.x, txt:`${money(inc)} de ${money(m.x)}`}; }
+    case 'logdays': {
+      const days = new Set(l.map(t => ymd(new Date(t.ts)))).size, left = Math.ceil((+per.b - Date.now())/864e5);
+      if(days >= m.n) return {st:'ok', p:1, txt:'¡Lograda!'};
+      if(days + left < m.n) return {st:'fail', p: days/m.n, txt:`${days} de ${m.n} días: ya no alcanza`};
+      return {st: final?'fail':'run', p: days/m.n, txt:`${days} de ${m.n} días con registros`};
+    }
+    case 'budgets': { const now = new Date(), rows = budgetRows(now, l), worst = rows[0]; if(rows.some(r => r.sp > r.b)) return {st:'fail', p:1, txt:`Te pasaste en ${worst.c.n}`}; return {st: final?'ok':'run', p: worst ? worst.sp/worst.b : 0, txt: worst ? `El más alto: ${worst.c.n} al ${worst.pct}%` : ''}; }
   }
   return {st:'run', p:0, txt:''};
 }
 const okCount = () => Object.values(S.missions.res).filter(v => v==='ok').length;
-// cierra misiones de periodos terminados y marca las que ya se lograron
+const EARLY_OK = ['manual','days','income','logdays'];
+// Cierra lo que ya se decidió; ajusta la dificultad; devuelve lo nuevo
 function settleMissions(){
-  const before = okCount(), now = Date.now();
+  const out = {ok:[], fail:[]}, now = Date.now();
+  S.missions.lvl = S.missions.lvl || {};
   for(const [key, pk] of Object.entries(S.missions.pick)){
     if(S.missions.res[key]) continue;
-    const tier = key[0], d = new Date(key.slice(2).length===7 ? key.slice(2)+'-01T12:00' : key.slice(2)+'T12:00');
-    const per = periodOf(tier, d), m = {...MISSIONS[tier].pool.find(x => x.id===pk.id), x:pk.x};
-    if(!m.kind) continue;
-    const ended = now >= +per.b, r = evalMission(tier, per, m, ended);
-    if(r.st==='ok' || (ended && r.st==='fail') || (!ended && r.st==='fail' && m.kind!=='saveUSD' && m.kind!=='savePct')) S.missions.res[key] = r.st;
+    const per = periodFromKey(key), def = defOf(per.tier, pk.id); if(!def) continue;
+    const m = {...def, ...pk}, ended = now >= +per.b, r = evalMission(m, per, ended);
+    let res = null;
+    if(r.st==='fail') res = 'fail';
+    else if(r.st==='ok' && (ended || EARLY_OK.includes(m.kind))) res = 'ok';
+    if(!res) continue;
+    S.missions.res[key] = res;
+    const lv = S.missions.lvl[pk.id] ?? 0.9;
+    S.missions.lvl[pk.id] = res==='ok' ? Math.max(0.7, lv - 0.05) : Math.min(1.1, lv + 0.08);
+    out[res].push({key, m, title: m.t(m), tier: per.tier, cur: now < +per.b});
   }
   save();
-  const gained = okCount() - before;
-  if(gained > 0){
-    const n = okCount(), ch = Object.entries(CHARS).find(([k,c]) => c.need===n);
-    setTimeout(() => toast(ch ? `¡Misión lograda! Desbloqueaste a ${ch[1].n}` : `¡Misión lograda! Ganaste una estampita`), 900);
-  }
+  return out;
 }
+function missionNews(r){
+  const notes = [];
+  for(const x of r.ok){ const n = okCount(), ch = Object.values(CHARS).find(c => c.need===n);
+    notes.push({title: ch ? `¡Misión lograda! Desbloqueaste a ${ch.n}` : '¡Misión lograda! Nueva estampita', text: x.title, q:'view=misiones'}); }
+  for(const x of r.fail) if(x.cur) notes.push({title:`Se cayó tu ${MISSIONS[x.tier].label.toLowerCase()}`, text: x.title + ' · mañana hay otra', q:'view=misiones'});
+  return notes;
+}
+function missionToasts(){ const n = missionNews(settleMissions()); if(n.length) setTimeout(() => toast(n[0].title), 1800); }
+function streak(){
+  let n = 0, d = dayStart(new Date());
+  if(S.missions.res['d:'+ymd(d)]!=='ok') d = addDays(d,-1);
+  while(S.missions.res['d:'+ymd(d)]==='ok'){ n++; d = addDays(d,-1); }
+  return n;
+}
+const leftTxt = per => { const ms = +per.b - Date.now(), h = Math.floor(ms/36e5), dd = Math.ceil(ms/864e5); return per.tier==='d' ? (h>=1 ? `Quedan ${h} h` : 'Última hora') : `Quedan ${dd} día${dd>1?'s':''}`; };
 function renderMissions(){
   ['d','w','m'].forEach(t => missionFor(t, periodOf(t)));
-  settleMissions();
+  const news = missionNews(settleMissions());
+  if(news.length) toast(news[0].title);
   const n = okCount();
   $('mScore').innerHTML = `${IC('star')} ${n}`;
   $('mList').innerHTML = ['d','w','m'].map(tier => {
-    const per = periodOf(tier), m = missionFor(tier, per), r = evalMission(tier, per, m, false);
-    const status = r.st==='ok' ? '✓ ¡Lograda!' : r.st==='fail' ? 'No se logró esta vez' : r.txt;
-    return `<div class="mission t-${tier} ${r.st}"><div class="mi">${IC(m.ic)}</div><div style="flex:1;min-width:0">
-      <div class="tier">${MISSIONS[tier].label}</div><div class="tt">${m.t(m)}</div>
-      <div class="bar2"><i style="width:${Math.round(Math.min(1,r.p||0)*100)}%"></i></div>
-      <div class="st"><span>${status}</span>${r.btn ? `<button data-done="${per.key}">¡Lo hice!</button>` : ''}</div></div></div>`;
+    const per = periodOf(tier), m = missionFor(tier, per), r = evalMission(m, per, false);
+    const status = r.st==='ok' ? '✓ ¡Lograda!' : r.st==='fail' ? '✗ ' + r.txt : r.txt;
+    const canSwap = r.st==='run' && !(S.missions.swapped||{})[per.key];
+    const dots = r.dots ? `<div class="mdots">${r.dots.map((d,i) => `<span class="${d}">${'LMXJVSD'[i]}</span>`).join('')}</div>` : '';
+    return `<div class="mission t-${tier} ${r.st}${r.warn?' warn':''}"><div class="mi">${IC(m.ic)}</div><div style="flex:1;min-width:0">
+      <div class="tier"><span>${MISSIONS[tier].label}</span><span>${r.st==='run' ? leftTxt(per) : ''}</span></div><div class="tt">${m.t(m)}</div>
+      <div class="bar2"><i style="width:${Math.round(Math.min(1, r.p||0)*100)}%"></i></div>${dots}
+      <div class="st"><span>${status}</span><span class="mbtns">${canSwap ? `<button class="ghost" data-swap="${per.key}">Cambiar</button>` : ''}${r.btn ? `<button data-done="${per.key}">¡Lo hice!</button>` : ''}</span></div></div></div>`;
   }).join('');
+  // seguimiento
+  const row = (tier, count, step, fmt) => { let out = ''; for(let i = count-1; i >= 0; i--){ const per = periodOf(tier, step(i)), res = S.missions.res[per.key], cur = i===0 && !res; out += `<i class="${res||(cur?'now':(S.missions.pick[per.key]?'fail':''))}" title="${fmt(per.a)}"></i>`; } return out; };
+  const all = Object.values(S.missions.res), rate = all.length ? Math.round(all.filter(v=>v==='ok').length/all.length*100) : 0;
+  $('mTrack').innerHTML = `<h3>Seguimiento</h3>
+    <div class="trk-top"><div class="streak">${IC('fire')}<b class="d">${streak()}</b><span>${streak()===1?'día seguido':'días seguidos'}</span></div><div class="rate"><b class="d">${rate}%</b><span>${all.filter(v=>v==='ok').length} de ${all.length} logradas</span></div></div>
+    <div class="trk"><span>Días</span><div>${row('d', 14, i => addDays(new Date(), -i), d => d.getDate()+'/'+(d.getMonth()+1))}</div></div>
+    <div class="trk"><span>Semanas</span><div>${row('w', 8, i => addDays(new Date(), -7*i), d => d.getDate()+'/'+(d.getMonth()+1))}</div></div>
+    <div class="trk"><span>Meses</span><div>${row('m', 6, i => addMonths(new Date(), -i), d => MES[d.getMonth()])}</div></div>
+    ${Object.entries(S.missions.res).slice(-4).reverse().map(([k,v]) => { const per = periodFromKey(k), pk = S.missions.pick[k], d = pk && defOf(per.tier, pk.id); return d ? `<div class="hist ${v}"><b>${v==='ok'?'✓':'✗'}</b><span>${d.t({...d,...pk})}</span><small>${per.tier==='d' ? per.a.getDate()+' '+MES[per.a.getMonth()].slice(0,3) : per.tier==='w' ? 'sem. '+per.a.getDate()+'/'+(per.a.getMonth()+1) : MES[per.a.getMonth()]}</small></div>` : ''; }).join('')}`;
   $('mStkCount').textContent = `${Math.min(n, STICKERS.length)}/${STICKERS.length}`;
   $('mStickers').innerHTML = STICKERS.map(([ic,c,name],i) => i < n
     ? `<div class="sticker" style="background:${c}">${IC(ic)}<small>${name}</small></div>`
@@ -1134,12 +1318,24 @@ function renderMissions(){
   $('mTip').innerHTML = `${MASCOT()}<div class="bub"><b>Tip</b>${TIPS[i]}<button id="tipNext">Otro tip</button></div>`;
   $('tipNext').onclick = () => { S.tipOff = (S.tipOff||0)+1; save(); renderMissions(); };
 }
-$('mList').onclick = e => { const b = e.target.closest('[data-done]'); if(!b) return; S.missions.manual[b.dataset.done] = 1; save(); renderMissions(); };
+$('mList').onclick = e => {
+  const d = e.target.closest('[data-done]'); if(d){ S.missions.manual[d.dataset.done] = 1; save(); renderMissions(); return; }
+  const w = e.target.closest('[data-swap]'); if(w) swapMission(w.dataset.swap);
+};
 $('mChars').onclick = e => { const b = e.target.closest('[data-char]'); if(!b) return; S.char = b.dataset.char; save(); renderMissions(); render(); toast(`${CHARS[S.char].n} te acompaña ahora`); };
 
 /* ---- Resúmenes de cierre (semana y mes) ---- */
 function summaries(){
   const now = new Date(), out = [];
+  const dk = 'md'+ymd(now);
+  if(!S.notified[dk]){
+    S.notified[dk] = 1;
+    const prev = S.missions.res['d:'+ymd(addDays(dayStart(now),-1))];
+    ['d','w','m'].forEach(t => missionFor(t, periodOf(t)));
+    out.push(...missionNews(settleMissions()).filter(n => !n.title.startsWith('Se cayó')));
+    const m = missionFor('d', periodOf('d'));
+    out.push({title:'Tu misión de hoy', text: m.t(m) + (prev==='ok' ? ` · racha de ${streak()} 🔥` : ''), q:'view=misiones'});
+  }
   const ws = weekStart(now), wk = 'w'+(+ws);
   if(!S.notified[wk] && (now - ws) < 3*864e5){
     S.notified[wk] = 1;
@@ -1372,7 +1568,7 @@ $('saveBtn').onclick = () => {
   const key = strip(t.merchant || note).trim();
   if(key && t.type==='out' && t.cat!=='otros' && t.cat!=='retiro') S.rules[key] = t.cat;
   if(t.raw){ const h=hash(t.raw); if(!S.hashes.includes(h)) S.hashes.push(h); }
-  save(); sheet('addSheet', false); render(); budgetToasts();
+  save(); sheet('addSheet', false); render(); budgetToasts(); missionToasts();
   toast(`${t.type==='in'?'+':'−'}${fmtCur(mine(t),t.cur)} · ${catById(t.cat).n}${t.share!=null?' (tu parte)':''}`);
 };
 $('delBtn').onclick = () => {
@@ -1443,7 +1639,7 @@ function ingestSms(body, from, date){
 const txNote = t => ({title:`${t.type==='in'?'+':'−'}${fmtCur(mine(t),t.cur)} · ${catById(t.cat).n}`, text:`${t.merchant||t.note||'Movimiento'} · ${payTag(payOf(t))} · toca para cambiar`, q:`edit=${t.id}`});
 window.handleBankSms = list => {
   const added = (list||[]).map(m => ingestSms(m.body, m.from, m.date)).filter(Boolean);
-  if(added.length){ const n = txNote(added[0]); toast(added.length===1 ? n.title+' (del banco)' : `${added.length} movimientos del banco`); budgetToasts(); }
+  if(added.length){ const n = txNote(added[0]); toast(added.length===1 ? n.title+' (del banco)' : `${added.length} movimientos del banco`); budgetToasts(); missionToasts(); }
 };
 
 /* --- Lectura automática (app Android) --- */
@@ -1904,6 +2100,7 @@ if(!BGQ.includes('bg=')) syncSms();
     for(const m of msgs){ const t = ingestSms(m.body, m.from, m.date); if(t) notes.push(txNote(t)); }
     (syncSms() || []).forEach(t => notes.push(txNote(t)));
     notes.push(...checkBudgets());
+    notes.push(...missionNews(settleMissions()));
   } else if(bg==='summary'){
     notes.push(...summaries());
   }
@@ -1911,7 +2108,7 @@ if(!BGQ.includes('bg=')) syncSms();
   try{ notes.forEach((n,i) => Android.notify(JSON.stringify(n))); }catch(e){}
   try{ Android.done(); }catch(e){}
 })();
-if(!BGQ.includes('bg=')){ swSync(); budgetToasts(); ['d','w','m'].forEach(t => missionFor(t, periodOf(t))); settleMissions(); }
+if(!BGQ.includes('bg=')){ swSync(); budgetToasts(); ['d','w','m'].forEach(t => missionFor(t, periodOf(t))); missionToasts(); }
 if(!NATIVE && 'serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
