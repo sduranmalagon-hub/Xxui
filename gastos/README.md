@@ -22,3 +22,7 @@ GitHub Actions compila `android/` (un WebView que carga esta carpeta) y publica 
 https://github.com/sduranmalagon-hub/xxui/releases/tag/gastos-app
 
 Opcional: para fijar la clave de firma para siempre, agrega los secretos `KEYSTORE_BASE64` y `KEYSTORE_PASSWORD` en el repositorio. Sin ellos se usa una clave guardada en la caché privada de Actions.
+
+## Ilustraciones
+
+Los personajes (`chars/`) y los íconos de categoría (`icons/`) son ilustraciones originales de la autora de la app.

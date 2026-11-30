@@ -332,6 +332,20 @@ body{padding-bottom:calc(var(--safe-b) + 110px)}
 .char.on{background:var(--mellow);color:#141414;box-shadow:var(--stk-sm)}
 .char.lock svg{filter:brightness(0) opacity(.18)}
 .char.lock{color:var(--muted)}
+.cico{width:22px;height:22px;object-fit:contain;flex:none;display:inline-block;vertical-align:middle;user-select:none;-webkit-user-drag:none}
+.tx .em .cico{width:34px;height:34px}
+.cat .e{width:42px!important;height:42px!important;border-radius:12px!important;background:#fff!important}
+.cat .e .cico{width:34px;height:34px}
+.cbar .l .cico,.pay .cico,.paysplit span .cico{width:20px;height:20px}
+.budrow .em .cico{width:26px;height:26px}
+.parsed .cico{width:18px;height:18px}
+.charimg{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.charimg.sad{transform:rotate(-8deg) translateY(4px);filter:saturate(.6)}
+.mascot{transform:rotate(6deg);width:100px;height:124px;top:-30px;right:-12px}
+.char .charimg{height:86px;margin:2px 0}
+.char.lock .charimg{filter:brightness(0) opacity(.18)}
+.tipcard .charimg{width:76px;height:96px;flex:none}
+.empty .charimg{width:120px;height:150px;margin:0 auto}
 .tipcard{display:flex;gap:12px;align-items:center;background:var(--flossy)}
 .tipcard svg{width:78px;height:92px;flex:none}
 .tipcard .bub{background:#fff;color:#141414;border:2.5px solid var(--ink);border-radius:18px;padding:10px 12px;font-size:13px;font-weight:700;position:relative}
@@ -587,132 +601,36 @@ const ICONS = {
 };
 const IC = (n, cls='') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${n==='dots'?3.2:1.9}" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[n]}"/></svg>`;
 
-/* Personajes (diseño propio): tinta negra, estilo caricatura clásica, con actitud */
-const STAR = (cx,cy,R,r) => { let d=''; for(let i=0;i<10;i++){ const a=Math.PI/5*i-Math.PI/2, k=i%2?r:R; d+=(i?'L':'M')+(cx+k*Math.cos(a)).toFixed(1)+' '+(cy+k*Math.sin(a)).toFixed(1); } return d+'z'; };
-const SVG0 = '<svg viewBox="0 0 120 140" fill="none" stroke="#141414" stroke-linecap="round" stroke-linejoin="round">';
-// ojos de mirada brava: ojo blanco, párpado a media asta, pupila de lado, ceja en V
-const GRUMPY = (x1, x2, y, mood, lid='#fff', brows=true) => {
-  const sad = mood==='sad', eye = (cx, s) => `<ellipse cx="${cx}" cy="${y}" rx="8" ry="9" fill="#fff" stroke-width="3"/>
-    <circle cx="${cx + (sad ? 0 : 2.5*s)}" cy="${y + (sad ? 3 : 2)}" r="3.6" fill="#141414" stroke="none"/>
-    <path d="M${cx-8.6} ${y-1}a8.6 8.6 0 0 1 17.2 0z" fill="${lid}" stroke-width="3"/>`;
-  const br = !brows ? '' : sad
-    ? `<path d="M${x1-9} ${y-10}l15-5 M${x2+9} ${y-10}l-15-5" stroke-width="4"/>`
-    : `<path d="M${x1-10} ${y-15}l17 6 M${x2+10} ${y-15}l-17 6" stroke-width="4.5"/>`;
-  return eye(x1, 1) + eye(x2, 1) + br;
-};
-const GLOVE = (x, y) => `<circle cx="${x}" cy="${y}" r="6.5" fill="#fff" stroke-width="3"/><path d="M${x-2.5} ${y-6}v4 M${x+1} ${y-6.3}v4" stroke-width="1.6"/>`;
-const ARM = (d) => `<path d="${d}" stroke-width="8.5"/><path d="${d}" stroke="#fff" stroke-width="3.5"/>`;
-// botas negras grandes con cordones
-const BOOT = (x, y, left) => `<g transform="translate(${x} ${y})${left ? ' scale(-1 1)' : ''}">
-  <path d="M-7 -14h14v9c9 0 14 4 14 10v5H-10v-15c0-6 2-9 3-9z" fill="#141414" stroke-width="2.5"/>
-  <path d="M-4 -11l8 3 M4 -11l-8 3 M-4 -6l8 3 M4 -6l-8 3" stroke="#fff" stroke-width="1.5"/>
-  <path d="M-10 6h31" stroke="#fff" stroke-width="2"/><path d="M14 -2q3 1 4 4" stroke="#fff" stroke-width="1.6"/></g>`;
-// tenis de bota
-const SNEAKER = (x, y, left) => `<g transform="translate(${x} ${y})${left ? ' scale(-1 1)' : ''}">
-  <path d="M-6 -12h11l9 8h3c4 0 6 3 6 6v3H-8v-12c0-3 1-5 2-5z" fill="#141414" stroke-width="2.5"/>
-  <path d="M12 -2h5c4 0 6 3 6 6H10z" fill="#fff" stroke-width="2"/>
-  <path d="M-9 5h33v4H-9z" fill="#fff" stroke-width="2.5"/>
-  <path d="M-1 -9l6 3 M5 -9l-6 3" stroke="#fff" stroke-width="1.4"/><circle cx="-3" cy="-4" r="2" fill="#fff" stroke="none"/></g>`;
-const HEEL = (x, y, left) => `<g transform="translate(${x} ${y})${left ? ' scale(-1 1)' : ''}">
-  <path d="M-6 -10c6 0 8 6 24 9v5H0l-2-4c-2 0-4 1-4 4" fill="#141414" stroke-width="2.5"/>
-  <path d="M-5 -2l-1 14" stroke-width="4"/><path d="M-8 12h5" stroke-width="3"/></g>`;
+/* Personajes: ilustraciones originales de la autora de la app (carpeta chars/) */
+const CHAR_IMG = (k, mood) => `<img class="charimg ${mood==='sad'?'sad':''}" src="chars/${k}.png" alt="" draggable="false">`;
 const CHARS = {
-  moneda:{n:'Monedita', need:0, svg:(mood='') => `${SVG0}
-    <path d="M52 92q-2 10 0 22 M68 92q2 10 0 22" stroke-width="4.5"/>
-    ${BOOT(46,122,true)}${BOOT(74,122,false)}
-    ${ARM('M24 70q-14 4-14 20')}${GLOVE(10,93)}
-    ${ARM('M96 66q14-6 12-24')}${GLOVE(108,40)}
-    <path d="M26 40C12 34 2 46 4 66c6-9 13-14 22-16z M94 40c14-6 24 6 22 26-6-9-13-14-22-16z" fill="#141414" stroke-width="2.5"/>
-    <path d="M22 43l6 4 M98 43l-6 4" stroke="#FF1EC7" stroke-width="5"/>
-    <circle cx="64" cy="62" r="38" fill="#141414" stroke="none"/>
-    <circle cx="60" cy="58" r="38" fill="#fff" stroke-width="4"/>
-    <circle cx="60" cy="58" r="30" stroke="#BDBDBD" stroke-width="3" stroke-dasharray="2 5"/>
-    <path d="M23 50q0-32 37-32 37 0 37 32-7-7-15-6l-5-10-6 9-6-11-5 11-6-11-5 11-6-9-5 10c-8-1-12 1-15 6z" fill="#141414" stroke-width="2.5"/>
-    <rect x="31" y="51" width="24" height="20" rx="7" fill="#fff" stroke-width="5.5"/><rect x="65" y="51" width="24" height="20" rx="7" fill="#fff" stroke-width="5.5"/><path d="M55 60h10" stroke-width="4.5"/>
-    ${GRUMPY(43, 77, 62, mood, '#fff', false)}
-    <path d="M34 58l12 2 M86 58l-12 2" stroke-width="4"/><path d="M52 57l5-4 M86 57l5-4" stroke-width="3"/>
-    <path d="${mood==='sad' ? 'M30 47l16 4 M90 47l-16 4' : 'M29 41l18 6 M91 41l-18 6'}" stroke-width="5"/>
-    <path d="${mood==='sad' ? 'M51 84q9-7 18 0q-9 3-18 0z' : 'M51 81q9-5 18 0q-9 7-18 0z'}" fill="#141414" stroke-width="2"/>
-  </svg>`},
-  billete:{n:'Billete', need:3, svg:(mood='') => `${SVG0}
-    <path d="M50 96v16 M70 96v16" stroke-width="4.5"/>
-    ${SNEAKER(46,124,true)}${SNEAKER(74,124,false)}
-    <g transform="rotate(-4 60 64)">
-      <path d="M18 35l6-14 6 14z M32 35l6-16 6 16z M46 35l6-17 6 17z M60 35l6-17 6 17z M74 35l6-16 6 16z M88 35l6-14 6 14z" fill="#141414" stroke-width="2"/>
-      <rect x="18" y="38" width="92" height="60" rx="7" fill="#141414" stroke="none"/>
-      <rect x="14" y="34" width="92" height="60" rx="7" fill="#fff" stroke-width="4"/>
-      <rect x="22" y="42" width="76" height="44" rx="5" stroke="#BDBDBD" stroke-width="3" stroke-dasharray="3 4"/>
-      <text x="22" y="56" font-size="14" font-weight="900" fill="#116B09" stroke="none">$</text><text x="88" y="88" font-size="14" font-weight="900" fill="#116B09" stroke="none">$</text>
-    </g>
-    ${ARM('M18 62q-14 6-12 26')}${GLOVE(6,90)}
-    <path d="M8 74c0-2 3-2 3 0 0-2 3-2 3 0 0 2-3 4-3 4s-3-2-3-4z" fill="#141414" stroke="none"/><path d="M5 82l4 1" stroke-width="1.5"/>
-    ${ARM('M102 60q14 4 12 22')}
-    <rect x="107" y="74" width="12" height="6" rx="2" fill="#141414" stroke="none"/><path d="M109 74l1.5-3 1.5 3 M113 74l1.5-3 1.5 3" fill="#141414" stroke-width="1.4"/>
-    <path d="M110 66l2 2 M112 64l-2 4" stroke-width="1.5"/>
-    <path d="M113 86q-10 0-14 8" stroke-width="3"/>${GLOVE(114,84)}
-    <path d="M92 94h22l-3 24H95z" fill="#fff" stroke-width="3"/><path d="M96 100h14" stroke="#BDBDBD" stroke-width="3"/>
-    <path d="M96 118v6 M110 118v8" stroke-width="1.6"/><path d="${STAR(96,128,4.5,1.9)}" fill="#141414" stroke="none"/><circle cx="110" cy="129" r="3" stroke-width="2"/>
-    <path d="M26 92q14 18 34 8" stroke="#141414" stroke-width="4" stroke-dasharray="4 3"/>
-    ${GRUMPY(48, 72, 62, mood)}
-    <path d="${mood==='sad' ? 'M53 82q7-6 14 0' : 'M52 80q8 3 16-2'}" stroke-width="3.5"/><path d="M67 79l3-2" stroke-width="2.5"/>
-  </svg>`},
-  tarjeta:{n:'Tarjetín', need:6, svg:(mood='') => `${SVG0}
-    <path d="M52 98v16 M68 98v16" stroke-width="4"/>
-    ${HEEL(48,124,true)}${HEEL(72,124,false)}
-    ${ARM('M14 70q-12 8-8 22')}${GLOVE(7,94)}
-    ${ARM('M106 70q12 8 8 22')}${GLOVE(113,94)}
-    <rect x="16" y="38" width="96" height="62" rx="11" fill="#141414" stroke="none"/>
-    <rect x="12" y="34" width="96" height="62" rx="11" fill="#fff" stroke-width="4"/>
-    <rect x="20" y="76" width="18" height="13" rx="3" fill="#D9D9D9" stroke-width="2.5"/><path d="M20 82.5h18 M29 76v13" stroke-width="1.5"/>
-    <path d="M44 88h40 M44 82h28" stroke="#BDBDBD" stroke-width="3"/>
-    <path d="M22 36h76v10l-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4z" fill="#141414" stroke-width="2"/>
-    <path d="M12 50Q12 10 60 10t48 40" stroke-width="6"/>
-    <rect x="3" y="44" width="15" height="24" rx="7" fill="#FF1EC7" stroke-width="3"/><rect x="102" y="44" width="15" height="24" rx="7" fill="#FF1EC7" stroke-width="3"/>
-    <path d="${STAR(46,63,13,6.5)}" fill="#fff" stroke-width="4"/><path d="${STAR(76,63,13,6.5)}" fill="#fff" stroke-width="4"/><path d="M57 61h8" stroke-width="3.5"/>
-    <circle cx="${mood==='sad'?45:48}" cy="${mood==='sad'?66:64}" r="3.4" fill="#141414" stroke="none"/><circle cx="${mood==='sad'?75:78}" cy="${mood==='sad'?66:64}" r="3.4" fill="#141414" stroke="none"/>
-    <path d="${mood==='sad' ? 'M54 84q6-6 12 0' : 'M54 81q6 3 12-1'}" stroke-width="3.5"/>
-  </svg>`},
-  osito:{n:'Osito gomita', need:10, svg:(mood='') => `${SVG0}
-    <path d="M50 116v6 M70 116v6" stroke-width="4.5"/>
-    ${BOOT(46,128,true)}${BOOT(74,128,false)}
-    <path d="M42 24l-2-20 8 13 4-17 6 16 6-15 3 16 8-11-2 18z" fill="#141414" stroke-width="2.5"/>
-    <circle cx="34" cy="24" r="11" fill="#fff" stroke-width="3.5"/><circle cx="86" cy="24" r="11" fill="#fff" stroke-width="3.5"/>
-    <ellipse cx="64" cy="94" rx="28" ry="26" fill="#141414" stroke="none"/>
-    <ellipse cx="60" cy="90" rx="28" ry="26" fill="#fff" stroke-width="4"/>
-    ${ARM('M34 84q-12 6-10 20')}${GLOVE(24,106)}
-    <circle cx="64" cy="54" r="30" fill="#141414" stroke="none"/>
-    <circle cx="60" cy="50" r="30" fill="#fff" stroke-width="4"/>
-    <path d="M40 34q5-5 11-5 M42 80q4-5 9-5" stroke="#BDBDBD" stroke-width="3"/>
-    ${GRUMPY(48, 72, 48, mood)}
-    <ellipse cx="60" cy="63" rx="9" ry="6" fill="#EDEDED" stroke-width="2"/><path d="M57 60h6l-3 3z" fill="#141414" stroke-width="2"/>
-    <path d="M57.5 66a3 3 0 1 0 5 0" stroke-width="2"/>
-    <path d="${mood==='sad' ? 'M54 74q6-4 12 0' : 'M54 72q6 3 12-1'}" stroke-width="3"/>
-    <circle cx="24" cy="31" r="3.5" stroke-width="2.2"/><circle cx="26" cy="23" r="1.8" fill="#141414" stroke="none"/>
-    <path d="M80 36a3.5 3.5 0 1 1 5 4" stroke-width="2.2"/>
-    ${ARM('M86 84q12 0 14-12')}
-    <g transform="rotate(14 102 72)"><rect x="92" y="50" width="22" height="38" rx="5" fill="#141414" stroke-width="2.5"/><rect x="95" y="55" width="16" height="26" rx="2" fill="#518DFF" stroke="none"/>
-    <path d="${STAR(103,66,5,2.2)}" fill="#fff" stroke="none"/><circle cx="103" cy="84" r="1.5" fill="#fff" stroke="none"/></g>${GLOVE(100,72)}
-    <path d="M116 44l3-4 M117 52l4-1" stroke-width="2.2"/>
-  </svg>`},
+  moneda:{n:'Monedita', need:0, svg:(mood='') => CHAR_IMG('moneda', mood)},
+  billete:{n:'Billete', need:3, svg:(mood='') => CHAR_IMG('billete', mood)},
+  tarjeta:{n:'Tarjetín', need:6, svg:(mood='') => CHAR_IMG('tarjeta', mood)},
+  osito:{n:'Osito gomita', need:10, svg:(mood='') => CHAR_IMG('osito', mood)},
 };
 const MASCOT = mood => (CHARS[S.char] || CHARS.moneda).svg(mood);
+
+/* Íconos de categoría: ilustraciones originales de la autora (carpeta icons/) */
+const CI = k => `<img class="cico" src="icons/${k}.png" alt="" draggable="false">`;
 
 /* ================= Datos ================= */
 const KEY = 'gastos.v1';
 const NATIVE = typeof window.Android !== 'undefined';
 const CATS = [
-  {id:'comida',     n:'Comida',      e:IC('burger'), c:'#FF4283'},
-  {id:'mercado',    n:'Mercado',     e:IC('cart'), c:'#F4FF1E'},
-  {id:'transporte', n:'Transporte',  e:IC('car'), c:'#518DFF'},
-  {id:'hogar',      n:'Hogar',       e:IC('house'), c:'#FF7FAB'},
-  {id:'salud',      n:'Salud',       e:IC('pill'), c:'#2f9a24'},
-  {id:'compras',    n:'Compras',     e:IC('bag'), c:'#FF1EC7'},
-  {id:'ocio',       n:'Ocio',        e:IC('drink'), c:'#C60707'},
-  {id:'subs',       n:'Suscripción', e:IC('repeat'), c:'#1F6BED'},
-  {id:'educacion',  n:'Educación',   e:IC('book'), c:'#5196E8'},
+  {id:'comida',     n:'Comida',      e:CI('comida'), c:'#FF4283'},
+  {id:'mercado',    n:'Mercado',     e:CI('mercado'), c:'#F4FF1E'},
+  {id:'transporte', n:'Transporte',  e:CI('transporte'), c:'#518DFF'},
+  {id:'hogar',      n:'Hogar',       e:CI('hogar'), c:'#FF7FAB'},
+  {id:'salud',      n:'Salud',       e:CI('salud'), c:'#2f9a24'},
+  {id:'compras',    n:'Compras',     e:CI('compras'), c:'#FF1EC7'},
+  {id:'ocio',       n:'Ocio',        e:CI('ocio'), c:'#C60707'},
+  {id:'subs',       n:'Suscripción', e:CI('subs'), c:'#1F6BED'},
+  {id:'educacion',  n:'Educación',   e:CI('educacion'), c:'#5196E8'},
+  {id:'mascotas',   n:'Mascotas',    e:CI('mascotas'), c:'#B9A2F0'},
   {id:'personal',   n:'Personal',    e:IC('sparkle'), c:'#E76290'},
-  {id:'transfer',   n:'Transfer.',   e:IC('arrow'), c:'#8a8a8a'},
-  {id:'otros',      n:'Otros',       e:IC('dots'),  c:'#5a5a5a'},
+  {id:'transfer',   n:'Transfer.',   e:CI('transfer'), c:'#8a8a8a'},
+  {id:'otros',      n:'Otros',       e:CI('otros'),  c:'#5a5a5a'},
 ];
 const IN_CATS = [
   {id:'ingreso',  n:'Salario',    e:IC('money'), c:'#F4FF1E'},
@@ -737,6 +655,7 @@ const KEYWORDS = {
   ocio: ['cine','cinemark','cinepolis','procinal','bar','pub','discotec','teatro','concierto','tuboleta','eticket','ticketmaster','steam','playstation','xbox','nintendo','museo'],
   subs: ['netflix','spotify','disney','hbo','prime video','youtube','apple.com','icloud','google','microsoft','office','adobe','chatgpt','openai','claude','anthropic','deezer','crunchyroll','paramount','smartfit','bodytech','gym'],
   educacion: ['universidad','colegio','matricula','platzi','coursera','udemy','libreria','panamericana','curso'],
+  mascotas: ['veterinari','mascota','pet ','pets','petsmart','petco','laika','agrocampo','puppis','dogchow','purina'],
   personal: ['peluquer','barber','spa','salon','cosmet','perfum','sephora','natura','yanbal'],
 };
 
@@ -799,7 +718,7 @@ function payInfo(k){
   if(k==='cash') return CASH;
   if(k==='splitwise') return SPLIT;
   const c = S.cards[k];
-  if(c) return {id:k, name:c.name, short:c.name, e:c.kind==='cuenta'?IC('bank'):IC('card'), c:c.c};
+  if(c) return {id:k, name:c.name, short:c.name, e:c.kind==='cuenta'?IC('bank'):CI('tarjetas'), c:c.c};
   return {id:k, name: k==='digital' ? 'Digital' : 'Tarjeta *'+k, short: k==='digital'?'digital':'*'+k, e:IC('card'), c:'#8a8a8a'};
 }
 function ensureCard(key, bank, kind){
@@ -959,7 +878,7 @@ function render(){
   $('paySplit').onclick = () => { setPeriod('month',0); showView('balance'); };
   $('paySplit').innerHTML = `<div><span>${IC('money')} Efectivo</span><b class="num">${money(mCash)}</b><small>${pc(mCash)} del mes</small></div>
     <div><span>${IC('bank')} Débito</span><b class="num">${money(mDeb)}</b><small>${pc(mDeb)} del mes</small></div>
-    <div><span>${IC('card')} Crédito</span><b class="num">${money(mCred)}</b><small>${pc(mCred)} del mes</small></div>`;
+    <div><span>${CI('tarjetas')} Crédito</span><b class="num">${money(mCred)}</b><small>${pc(mCred)} del mes</small></div>`;
 
   const byCat = groupCat(mList);
   $('strip').innerHTML = byCat.map(([id,v]) => `<i style="flex:${v};background:${catById(id).c}"></i>`).join('');
@@ -977,7 +896,7 @@ function render(){
   } else $('ftotal').innerHTML = '';
   if(!recent.length && FILTER.k!=='all'){ $('list').innerHTML = `<div class="day"><span>Nada con este filtro</span></div>`; return; }
   if(!recent.length){
-    $('list').innerHTML = `<div class="empty">${MASCOT()}<b class="d">Arranquemos</b>Toca el botón amarillo para un gasto<br>o el verde para un ingreso.</div>`;
+    $('list').innerHTML = `<div class="empty">${MASCOT()}<b class="d">Arranquemos</b>Toca el + amarillo para añadir<br>un gasto o un ingreso.</div>`;
     return;
   }
   let html='', curDay='';
@@ -995,7 +914,7 @@ function render(){
     const main = sign + fmtCur(mine(t), t.cur);
     const eq = (t.share!=null && t.type==='out') ? `de ${fmtCur(t.amt,t.cur)} · compartido` : t.cur==='USD' ? '≈ '+fmtCur(copOf(t),'COP') : (S.view==='USD' ? '≈ '+fmtCur(usdOf(t),'USD') : '');
     html += `<div class="tx ${NOT_SPEND.includes(t.cat)||(t.share===0&&t.type==='out')?'ghost':''}" data-id="${t.id}">
-      <div class="em" style="background:color-mix(in srgb,${c.c} 45%,#fff)">${c.e}</div>
+      <div class="em" style="background:#fff">${c.e}</div>
       <div class="info"><div class="t">${esc(t.note || t.merchant || c.n)}</div>
       <div class="s">${c.n} · ${pad(d.getHours())}:${pad(d.getMinutes())}<span class="tag" style="background:color-mix(in srgb,${payInfo(payOf(t)).c} 35%,#fff)">${esc(payTag(payOf(t)))}</span>${t.cur==='USD'?'<span class="tag usd">USD</span>':''}</div></div>
       <div class="a num ${t.type==='in'?'in':''}"><b>${main}</b>${eq?`<small>${eq}</small>`:''}</div></div>`;
@@ -1082,7 +1001,7 @@ function checkBudgets(){
 function renderBudCard(){
   const list = [{id:'total', n:'Total del mes', e:IC('coins'), c:'#F4FF1E'}, ...CATS.filter(c => !['transfer','otros'].includes(c.id))];
   $('budCard').innerHTML = `<h3>Presupuestos del mes</h3><p class="hint" style="margin-top:0">Pon un tope por categoría. Te aviso al llegar al 80 % y si te pasas. Déjalo vacío para no tener límite.</p>` +
-    list.map(c => `<div class="budrow"><div class="em" style="background:color-mix(in srgb,${c.c} 45%,#fff)">${c.e}</div><span>${c.n}</span><input inputmode="numeric" placeholder="sin límite" data-bud="${c.id}" value="${S.budgets[c.id] ? fmtInput(String(S.budgets[c.id])) : ''}"></div>`).join('');
+    list.map(c => `<div class="budrow"><div class="em" style="background:#fff">${c.e}</div><span>${c.n}</span><input inputmode="numeric" placeholder="sin límite" data-bud="${c.id}" value="${S.budgets[c.id] ? fmtInput(String(S.budgets[c.id])) : ''}"></div>`).join('');
   $('budCard').querySelectorAll('[data-bud]').forEach(inp => {
     inp.oninput = () => { inp.value = fmtInput(inp.value.replace(/,/g,'')); };
     inp.onchange = () => { const v = parseNumber(inp.value.replace(/\./g,'')) || 0; if(v>0) S.budgets[inp.dataset.bud] = v; else delete S.budgets[inp.dataset.bud]; save(); render(); };
