@@ -4,7 +4,7 @@ App minimalista para registrar gastos e ingresos desde el celular, en pesos y d�
 
 - **+ (amarillo)**: gasto en segundos. Toca `COP` para cambiar a dólares; se guarda con la tasa del día.
 - **Medio de pago**: al registrar eliges 💵 Efectivo o una tarjeta. Las tarjetas se crean solas con los últimos 4 dígitos de cada SMS (crédito/débito/cuenta) y en Ajustes les pones nombre y color. El balance muestra cuánto salió de cada una.
-- **Compartido / Splitwise**: marca un gasto como compartido y pon tu parte (½ ⅓ ¼), o conecta Splitwise con tu clave personal en Ajustes: el cobro del banco queda con tu parte, lo que pagó otro se agrega como tu parte, y las transferencias para saldar no cuentan como gasto ni ingreso.
+- **Compartido / Splitwise**: marca un gasto como compartido y pon tu parte (½ ⅓ ¼), o carga en Ajustes el archivo que exporta Splitwise (grupo → ⚙️ → Exportar como hoja de cálculo, .xlsx o .csv): el cobro del banco queda con tu parte, lo que pagó otro se agrega como tu parte y los pagos para saldar no cuentan como gasto ni ingreso. Se puede cargar varias veces sin duplicar. (Con Splitwise Pro también hay conexión automática.)
 - **Ingreso (verde)**: salario, pagos recibidos, reembolsos.
 - **Mensajes del banco**: en la app Android se leen solos (compras, pagos, transferencias, retiros y abonos; ignora códigos y promociones). En el navegador se pueden pegar.
 - **Balance** semanal y mensual: gastos, ingresos, neto, por día, por categoría, efectivo vs digital, en dólares y comercios principales. Los lunes y los primeros días del mes aparece el cierre del período anterior.

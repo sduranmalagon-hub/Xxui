@@ -423,7 +423,7 @@ const catById = id => ALL.find(c=>c.id===id) || CATS.at(-1);
 
 const KEYWORDS = {
   comida: ['rappi','ifood','didi food','domicil','restaur','cafe','coffee','juan valdez','tostao','starbucks','pizza','burger','hamburg','mcdonald','kfc','frisby','crepes','el corral','subway','sushi','panader','pasteler','helad','food','comida','asader','pollo','wok','dominos','papa john','carne','parrilla','grill','bbq','bistro','taco','arepa','empanada','bar ','cerveceria','licor'],
-  mercado: ['exito','carulla','d1','ara','jumbo','olimpica','supermerc','mercado','makro','pricesmart','alkosto','surtimax','justo y bueno','isimo','tienda','fruver','walmart','oxxo'],
+  mercado: ['exito','carulla','d1','ara','jumbo','olimpica','supermerc','mercado','makro','pricesmart','alkosto','surtimax','justo y bueno','isimo','tienda','fruver','walmart','oxxo','comisariato','supermaxi','tuti','aki','mi comisariato','santa maria','dollarstore','panaderia','panificadora'],
   transporte: ['uber','didi','cabify','indriver','taxi','gasolin','terpel','primax','texaco','esso','mobil','biomax','peaje','transmilenio','tullave','sitp','parquead','parking','avianca','latam','wingo','flypass','metro de'],
   hogar: ['epm','enel','codensa','vanti','gas natural','acueducto','energia','claro','movistar','tigo','etb','wom','arriendo','alquiler','administracion','homecenter','easy','sodimac'],
   salud: ['drogueria','farmac','cruz verde','farmatodo','locatel','clinic','hospital','eps','sura','colsanitas','compensar','medic','odont','laborator','optica'],
@@ -643,7 +643,7 @@ function render(){
   $('weekTotal').textContent = money(spent(inRange(weekStart(now), addDays(weekStart(now),7))));
 
   const mSp = mList.filter(isSpend), mCash = mSp.filter(isCash).reduce((s,t)=>s+copOf(t),0), mCard = mSp.filter(t=>!isCash(t) && payOf(t)!=='splitwise').reduce((s,t)=>s+copOf(t),0);
-  const topCard = groupPay(mList).filter(([k])=>k!=='cash')[0];
+  const topCard = groupPay(mList).filter(([k])=>k!=='cash' && k!=='splitwise')[0];
   $('paySplit').onclick = () => { setPeriod('month',0); showView('balance'); };
   $('paySplit').innerHTML = `<div><span>💵 Efectivo</span><b class="num">${money(mCash)}</b><small>${mOut?Math.round(mCash/mOut*100):0}% del mes</small></div>
     <div><span>💳 Tarjetas</span><b class="num">${money(mCard)}</b><small>${topCard ? 'Más usada: '+esc(payInfo(topCard[0]).name) : 'sin movimientos'}</small></div>`;
@@ -1022,7 +1022,7 @@ async function swSync(force){
   try{
     const since = new Date(Date.now() - 75*864e5).toISOString();
     const d = await swGet('get_expenses?limit=500&dated_after=' + encodeURIComponent(since));
-    const r = applySplitwise(d.expenses || []);
+    const r = applySplitwise(d.expenses || [], S.swUser.id);
     S.swTs = Date.now(); save(); render();
     if(force || r.changed) toast(r.changed ? `Splitwise: ${r.changed} ajuste${r.changed>1?'s':''}` : 'Splitwise al día');
   }catch(e){
@@ -1031,11 +1031,17 @@ async function swSync(force){
   swBusy = false;
   if($('setSheet').classList.contains('on')) renderSwCard();
 }
-function applySplitwise(expenses){
-  const me = S.swUser.id, DAY = 864e5;
-  let changed = 0;
-  const seen = new Set();
-  const near = (t, amt, cur, ts, days) => t.cur===cur && Math.abs(t.amt - amt) <= Math.max(1, amt*0.005) && Math.abs(t.ts - ts) <= days*DAY;
+function applySplitwise(expenses, me){
+  const DAY = 864e5;
+  let changed = 0, mine_ = 0, linkedN = 0, addedN = 0, liqN = 0;
+  // mismo cobro: misma moneda y monto, o en pesos con el monto convertido (±4 %)
+  const near = (t, amt, cur, ts, days) => {
+    if(Math.abs(t.ts - ts) > days*DAY) return false;
+    if(t.cur===cur) return Math.abs(t.amt - amt) <= Math.max(0.01, amt*0.005);
+    const target = cur==='USD' ? amt*S.rate : amt/S.rate;
+    return Math.abs((t.cur===cur?t.amt:t.amt) - target) <= target*0.04;
+  };
+  const closest = (list, ts) => list.sort((a,b)=>Math.abs(a.ts-ts)-Math.abs(b.ts-ts))[0];
   for(const e of expenses){
     const u = (e.users||[]).find(x => x.user_id===me || (x.user && x.user.id===me));
     const sid = 'sw'+e.id;
@@ -1050,74 +1056,179 @@ function applySplitwise(expenses){
       }
       continue;
     }
-    seen.add(sid);
     const paid = +u.paid_share || 0, owed = +u.owed_share || 0;
     if(e.payment){
       // pago entre amigos para saldar cuentas
-      if(linked.length) continue;
+      if(linked.length){ liqN++; continue; }
       const type = paid > 0 ? 'out' : 'in', amt = paid > 0 ? paid : owed;
       if(!amt) continue;
-      const c = S.tx.filter(t => !t.sw && t.type===type && t.src!=='splitwise' && near(t, amt, cur, ts, 3)).sort((a,b)=>Math.abs(a.ts-ts)-Math.abs(b.ts-ts))[0];
-      if(c){ c.sw = sid; c.swDesc = e.description || 'Pago Splitwise'; c.swPrevCat = c.cat; c.cat = 'liquidacion'; changed++; }
+      const c = closest(S.tx.filter(t => !t.sw && t.type===type && t.src!=='splitwise' && near(t, amt, cur, ts, 3)), ts);
+      if(c){ c.sw = sid; c.swDesc = e.description || 'Pago Splitwise'; c.swPrevCat = c.cat; c.cat = 'liquidacion'; changed++; liqN++; }
       continue;
     }
+    if(!paid && !owed) continue;
+    mine_ += cur==='USD' ? owed*S.rate : owed;
     if(paid > 0){
-      // lo pagaste tú: el cobro del banco queda con tu parte
+      // lo pagaste tú: el cobro del banco (o el gasto anotado) queda con tu parte
       let t = linked.find(x => x.src!=='splitwise');
-      if(!t) t = S.tx.filter(x => !x.sw && x.type==='out' && x.src!=='splitwise' && near(x, paid, cur, ts, 3)).sort((a,b)=>Math.abs(a.ts-ts)-Math.abs(b.ts-ts))[0];
+      if(!t) t = closest(S.tx.filter(x => !x.sw && x.type==='out' && x.src!=='splitwise' && near(x, paid, cur, ts, 3)), ts);
       if(t){
-        if(t.share!==owed || t.sw!==sid){ t.share = owed; t.sw = sid; t.swDesc = e.description; changed++; }
+        const share = Math.round(t.amt * owed/paid * 100)/100;
+        if(t.share!==share || t.sw!==sid){ t.share = share; t.sw = sid; t.swDesc = e.description; changed++; }
         const extra = linked.filter(x => x.src==='splitwise');
-        if(extra.length){ S.tx = S.tx.filter(x => !extra.includes(x)); }
+        if(extra.length) S.tx = S.tx.filter(x => !extra.includes(x));
+        linkedN++;
         continue;
       }
     }
-    // lo pagó otro (o aún no llega el cobro): se registra tu parte
+    // lo pagó otro (o no encontré el cobro): se registra tu parte
     if(owed > 0){
       let t = linked.find(x => x.src==='splitwise');
       if(!t){
-        t = {id:uid(), type:'out', src:'splitwise', sw:sid, pay:'splitwise', method:'card', cur, amt:owed, ts, note:e.description||'Splitwise', swDesc:e.description, cat: guessCat(e.description||'', strip(e.description||''))};
-        if(t.cat==='otros') t.cat = 'comida';
+        let cat = SW_CATS[strip(e.category||'')] || guessCat(e.description||'', strip(e.description||''));
+        if(cat==='otros') cat = 'comida';
+        t = {id:uid(), type:'out', src:'splitwise', sw:sid, pay:'splitwise', method:'card', cur, amt:owed, ts, note:e.description||'Splitwise', swDesc:e.description, cat};
         if(cur==='USD') t.rate = S.rate;
         S.tx.push(t); changed++;
       } else if(t.amt!==owed){ t.amt = owed; changed++; }
+      addedN++;
     }
   }
-  return {changed};
+  return {changed, mine: mine_, linkedN, addedN, liqN};
 }
+const SW_CATS = {restaurantes:'comida', alimentos:'comida', 'comida y bebida':'comida', comestibles:'mercado', 'viveres':'mercado', taxi:'transporte', gasolina:'transporte', estacionamiento:'transporte', 'autobus/tren':'transporte', avion:'transporte', transporte:'transporte', hotel:'hogar', alquiler:'hogar', electricidad:'hogar', internet:'hogar', entretenimiento:'ocio', cine:'ocio', musica:'ocio', deportes:'ocio', juegos:'ocio', 'bebidas alcoholicas':'ocio', ropa:'compras', regalos:'compras', electronica:'compras', 'gastos medicos':'salud', educacion:'educacion'};
+
+/* ---- Importar la exportación de Splitwise (.xlsx o .csv) ---- */
+async function unzip(buf){
+  const v = new DataView(buf), u8 = new Uint8Array(buf), out = {};
+  let eocd = -1;
+  for(let i = buf.byteLength-22; i >= Math.max(0, buf.byteLength-65557); i--) if(v.getUint32(i,true)===0x06054b50){ eocd=i; break; }
+  if(eocd<0) throw new Error('zip');
+  const n = v.getUint16(eocd+10,true); let p = v.getUint32(eocd+16,true);
+  for(let k=0;k<n;k++){
+    const method = v.getUint16(p+10,true), csize = v.getUint32(p+20,true), nlen = v.getUint16(p+28,true), xlen = v.getUint16(p+30,true), clen = v.getUint16(p+32,true), lho = v.getUint32(p+42,true);
+    const name = new TextDecoder().decode(u8.subarray(p+46, p+46+nlen));
+    p += 46+nlen+xlen+clen;
+    if(!/^xl\/(sharedStrings\.xml|worksheets\/sheet1\.xml)$/.test(name)) continue;
+    const start = lho + 30 + v.getUint16(lho+26,true) + v.getUint16(lho+28,true);
+    const data = u8.subarray(start, start+csize);
+    out[name] = method===0 ? new TextDecoder().decode(data)
+      : await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  }
+  return out;
+}
+function fixText(s){
+  s = String(s ?? '').replace(/_x([0-9a-f]{4})_/gi, (m,h) => String.fromCharCode(parseInt(h,16)));
+  if(!/[ÃÂð]/.test(s)) return s;
+  try{ const b = Uint8Array.from([...s].map(c => { const x=c.charCodeAt(0); if(x>255) throw 0; return x; })); return new TextDecoder('utf-8',{fatal:true}).decode(b); }catch(e){ return s; }
+}
+async function readXlsx(buf){
+  const f = await unzip(buf), dp = new DOMParser();
+  const ss = f['xl/sharedStrings.xml'] ? [...dp.parseFromString(f['xl/sharedStrings.xml'],'application/xml').getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t=>t.textContent).join('')) : [];
+  const sheet = dp.parseFromString(f['xl/worksheets/sheet1.xml'],'application/xml');
+  const col = r => { let n=0; for(const ch of r.replace(/\d+/g,'')) n = n*26 + ch.charCodeAt(0)-64; return n-1; };
+  return [...sheet.getElementsByTagName('row')].map(row => {
+    const r = [];
+    for(const c of row.getElementsByTagName('c')){
+      const t = c.getAttribute('t'), vEl = c.getElementsByTagName('v')[0], isEl = c.getElementsByTagName('is')[0];
+      let val = vEl ? vEl.textContent : isEl ? isEl.textContent : null;
+      if(t==='s') val = ss[+val]; else if(t!=='str' && t!=='inlineStr' && val!=null && val!=='' && !isNaN(val)) val = +val;
+      r[col(c.getAttribute('r'))] = val;
+    }
+    return r;
+  });
+}
+function readCsv(text){
+  const rows=[]; let row=[], cell='', q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){ cell+='"'; i++; } else q=false; } else cell+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===','){ row.push(cell); cell=''; }
+    else if(ch==='\n' || ch==='\r'){ if(ch==='\r' && text[i+1]==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=''; }
+    else cell+=ch;
+  }
+  if(cell || row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
+const xlDate = v => typeof v==='number' ? (() => { const d = new Date(Math.round((v-25569)*864e5)); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12); })()
+  : (() => { const m = String(v).match(/(\d{4})-(\d{2})-(\d{2})/) || String(v).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(!m) return null; return m[1].length===4 ? new Date(+m[1], +m[2]-1, +m[3], 12) : new Date(+m[3], +m[2]-1, +m[1], 12); })();
+let swRows = null;
+async function swImportFile(file){
+  const buf = await file.arrayBuffer();
+  let rows = /\.csv$/i.test(file.name) || new Uint8Array(buf)[0]!==0x50 ? readCsv(new TextDecoder().decode(buf)) : await readXlsx(buf);
+  rows = rows.map(r => Array.from(r, x => typeof x==='string' ? fixText(x).trim() : x));
+  const head = rows.findIndex(r => r && /fecha|date/i.test(String(r[0]||'')));
+  if(head<0) throw new Error('formato');
+  const names = rows[head].slice(5).map(x => String(x||'').trim()).filter(Boolean);
+  const data = rows.slice(head+1).filter(r => r && r[0]!=null && r[0]!=='' && r[1] && !/^(saldo total|total balance)$/i.test(String(r[1])));
+  swRows = {names, data};
+  if(S.swName && names.includes(S.swName)) swApplyRows(S.swName);
+  else renderSwCard();
+}
+function swApplyRows(name){
+  const idx = 5 + swRows.names.indexOf(name);
+  S.swName = name;
+  const exps = [];
+  for(const r of swRows.data){
+    const date = xlDate(r[0]); if(!date) continue;
+    const desc = String(r[1]||''), cat = String(r[2]||''), cost = Math.abs(parseFloat(String(r[3]).replace(',','.'))||0);
+    const cur = String(r[4]||'COP').toUpperCase()==='USD' ? 'USD' : 'COP';
+    const net = parseFloat(String(r[idx]??'0').replace(',','.')) || 0;
+    const id = 'x'+hash(date.toDateString()+desc+cost+cur);
+    const payment = /^(pago|payment)$/i.test(strip(cat).trim());
+    let paid=0, owed=0;
+    if(payment){ if(net>0) paid=net; else owed=-net; }        // en un pago: + = tú pagaste, − = te pagaron
+    else if(net>0){ paid=cost; owed=Math.round((cost-net)*100)/100; }   // pagaste tú
+    else if(net<0){ owed=-net; }                                        // pagó otro
+    exps.push({id, description:desc, category:cat, currency_code:cur, date, payment, users:[{user_id:'me', paid_share:paid, owed_share:owed}]});
+  }
+  const r = applySplitwise(exps, 'me');
+  S.swImportTs = Date.now(); swRows = null; save(); render();
+  toast(`Splitwise: tu parte ${money(r.mine)} · ${r.linkedN} cobros ajustados · ${r.addedN} agregados · ${r.liqN} pagos para saldar`);
+  renderSwCard();
+}
+
 function renderSwCard(){
-  const on = !!S.swKey;
   const n = S.tx.filter(t => t.sw).length;
-  $('swCard').innerHTML = `<h3>Splitwise</h3>` + (on
-    ? `<div class="switch-row"><span>Conectado como <b>${esc(S.swUser.name||'')}</b></span><span class="status ok">ACTIVO</span></div>
-       <p class="hint">${n} movimiento${n===1?'':'s'} ajustado${n===1?'':'s'}. ${S.swTs?'Última revisión: '+new Date(S.swTs).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</p>
-       <div class="row2"><button class="btn2" id="swNow" style="margin:0;background:var(--surface)">Sincronizar</button><button class="btn2 danger" id="swOff" style="margin:0;background:var(--surface)">Desconectar</button></div>`
-    : `<p class="hint" style="margin-top:0">Conecta Splitwise para que cuente solo <b>tu parte</b> de lo que compartes con amigos, y para que lo que te devuelven (o lo que pagas para saldar) no se cuente como ingreso ni gasto.</p>
-       <ol class="hint" style="padding-left:18px;margin:0 0 10px">
-         <li>Entra a <b>secure.splitwise.com/apps</b> desde el navegador y toca <b>Register your application</b>.</li>
-         <li>Llena nombre (ej. “Gastos”), descripción y cualquier página web, y guarda.</li>
-         <li>Toca <b>Create API key</b> y copia la clave.</li>
-       </ol>
-       <div class="row2"><input class="field" id="swKeyIn" type="password" placeholder="Pega tu clave de Splitwise" autocomplete="off" style="margin:0;flex:2"><button class="btn2" id="swConnect" style="margin:0;background:var(--surface)">Conectar</button></div>`);
-  if(on){
-    $('swNow').onclick = () => swSync(true);
-    $('swOff').onclick = () => {
-      if(!confirm('¿Desconectar Splitwise? Los gastos volverán a contar completos.')) return;
-      applySplitwise(S.tx.filter(t=>t.sw).map(t => ({id:t.sw.slice(2), deleted_at:'x'})));
-      delete S.swKey; delete S.swUser; delete S.swTs; save(); render(); renderSwCard();
-    };
+  let html = `<h3>Splitwise</h3>`;
+  if(swRows){
+    html += `<p class="hint" style="margin-top:0">Leí ${swRows.data.length} movimientos. ¿Cuál eres tú?</p>
+      <div class="pays" style="flex-wrap:wrap;margin:0 0 6px;padding:0">${swRows.names.map(x => `<button class="pay" style="--c:var(--berry);background:var(--surface);color:var(--text)" data-me="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
   } else {
-    $('swConnect').onclick = async () => {
-      const k = $('swKeyIn').value.trim(); if(!k) return;
-      $('swConnect').textContent = '...';
-      try{
-        const d = await swGet('get_current_user', k);
-        S.swKey = k; S.swUser = {id:d.user.id, name:[d.user.first_name, d.user.last_name].filter(Boolean).join(' ')};
-        save(); toast('Splitwise conectado'); await swSync(true);
-      }catch(e){ toast(e===401 ? 'Esa clave no funcionó' : NATIVE ? 'No pude conectar con Splitwise' : 'Splitwise funciona en la app Android'); }
-      renderSwCard();
+    html += `<p class="hint" style="margin-top:0">Para que cuente solo <b>tu parte</b> de lo que compartes: en Splitwise abre el grupo → ⚙️ → <b>Exportar como hoja de cálculo</b>, y carga aquí el archivo. Puedes cargarlo las veces que quieras; no duplica.</p>
+      <button class="primary d" id="swFileBtn" style="margin:0">CARGAR ARCHIVO DE SPLITWISE</button>
+      <input type="file" id="swFile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+      ${n ? `<p class="hint">${n} movimiento${n===1?'':'s'} ajustado${n===1?'':'s'}${S.swName?' para <b>'+esc(S.swName)+'</b>':''}${S.swImportTs?' · último archivo: '+new Date(S.swImportTs).toLocaleDateString('es-CO',{day:'numeric',month:'short'}):''}.</p>` : ''}
+      <details style="margin-top:10px"><summary class="hint" style="margin:0">¿Tienes Splitwise Pro? Conexión automática</summary>
+        ${S.swKey ? `<div class="row2" style="margin-top:8px"><button class="btn2" id="swNow" style="margin:0;background:var(--surface)">Sincronizar</button><button class="btn2 danger" id="swOff" style="margin:0;background:var(--surface)">Desconectar</button></div>`
+          : `<p class="hint">Con Pro puedes crear una clave en secure.splitwise.com/apps y la app se sincroniza sola.</p>
+             <div class="row2"><input class="field" id="swKeyIn" type="password" placeholder="Clave de Splitwise" autocomplete="off" style="margin:0;flex:2"><button class="btn2" id="swConnect" style="margin:0;background:var(--surface)">Conectar</button></div>`}
+      </details>`;
+  }
+  $('swCard').innerHTML = html;
+  $('swCard').querySelectorAll('[data-me]').forEach(b => b.onclick = () => swApplyRows(b.dataset.me));
+  const fb = $('swFileBtn');
+  if(fb){
+    fb.onclick = () => $('swFile').click();
+    $('swFile').onchange = async e => {
+      const f = e.target.files[0]; if(!f) return;
+      try{ await swImportFile(f); }catch(err){ toast('No pude leer ese archivo de Splitwise'); }
+      e.target.value = '';
     };
   }
+  if($('swNow')) $('swNow').onclick = () => swSync(true);
+  if($('swOff')) $('swOff').onclick = () => { delete S.swKey; delete S.swUser; delete S.swTs; save(); renderSwCard(); toast('Splitwise desconectado'); };
+  if($('swConnect')) $('swConnect').onclick = async () => {
+    const k = $('swKeyIn').value.trim(); if(!k) return;
+    $('swConnect').textContent = '...';
+    try{
+      const d = await swGet('get_current_user', k);
+      S.swKey = k; S.swUser = {id:d.user.id, name:[d.user.first_name, d.user.last_name].filter(Boolean).join(' ')};
+      save(); toast('Splitwise conectado'); await swSync(true);
+    }catch(e){ toast(e===401 ? 'Esa clave no funcionó' : e===403 ? 'Splitwise pide la versión Pro para esto' : 'No pude conectar con Splitwise'); }
+    renderSwCard();
+  };
 }
 
 /* ================= Ajustes ================= */
