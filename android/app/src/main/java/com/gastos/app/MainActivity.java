@@ -35,7 +35,11 @@ import androidx.webkit.WebViewAssetLoader;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
@@ -230,6 +234,35 @@ public class MainActivity extends Activity {
                 }
             } catch (Exception ignored) {}
             return out.toString();
+        }
+
+        /** Consulta la API de Splitwise (solo ese dominio) y responde a window.__httpCb(id, json). */
+        @JavascriptInterface
+        public void http(final String id, final String url, final String key) {
+            new Thread(() -> {
+                JSONObject o = new JSONObject();
+                try {
+                    if (!url.startsWith("https://secure.splitwise.com/api/")) throw new Exception("host");
+                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                    c.setRequestProperty("Authorization", "Bearer " + key);
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(25000);
+                    int code = c.getResponseCode();
+                    InputStream is = code >= 400 ? c.getErrorStream() : c.getInputStream();
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                    if (is != null) {
+                        byte[] buf = new byte[8192];
+                        int n;
+                        while ((n = is.read(buf)) > 0) bo.write(buf, 0, n);
+                        is.close();
+                    }
+                    o.put("status", code);
+                    o.put("body", bo.toString("UTF-8"));
+                } catch (Exception e) {
+                    try { o.put("status", 0); o.put("body", ""); } catch (Exception ignored) {}
+                }
+                js("window.__httpCb&&__httpCb(" + JSONObject.quote(id) + "," + JSONObject.quote(o.toString()) + ")");
+            }).start();
         }
 
         /** Guarda un archivo en Descargas. */

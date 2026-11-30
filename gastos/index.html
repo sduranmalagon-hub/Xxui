@@ -177,6 +177,16 @@ textarea.field{min-height:110px;resize:none;font-size:14px}
 .colors{display:flex;gap:10px;margin:4px 0 14px;flex-wrap:wrap}
 .colors button{width:34px;height:34px;border-radius:50%;border:3px solid transparent}
 .colors button.on{border-color:#fff}
+.sharebox{background:var(--bg);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.sharebox .top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sharebox .top2 b{font-size:14px}
+.tog{width:46px;height:28px;border-radius:14px;background:var(--surface2);position:relative;flex:none}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#777;transition:.2s}
+.tog.on{background:var(--green)}.tog.on::after{left:21px;background:var(--flossy)}
+.share-in{display:flex;gap:8px;align-items:center;margin-top:10px}
+.share-in input{flex:1;min-width:0;background:var(--surface);border-radius:12px;padding:10px 12px;font-weight:700}
+.share-in button{background:var(--surface);border-radius:12px;padding:10px 12px;font-weight:800;font-size:13px}
+.swbadge{font-size:12px;color:var(--flossy);margin-top:6px}
 .switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0}
 .status{font-size:12px;font-weight:800;padding:4px 10px;border-radius:10px}
 .status.ok{background:var(--green);color:var(--flossy)}
@@ -295,6 +305,13 @@ textarea.field{min-height:110px;resize:none;font-size:14px}
   <div class="eqline" id="eqLine"></div>
   <div class="hint" style="margin:0 2px 6px">¿Con qué pagaste?</div>
   <div class="pays" id="pays"></div>
+  <div class="sharebox" id="shareBox">
+    <div class="top2"><div><b>👥 Compartido</b><div class="hint" style="margin:2px 0 0" id="shareHint">¿Lo dividiste con amigos? Solo cuenta tu parte.</div></div><button class="tog" id="shareTog" aria-label="Compartido"></button></div>
+    <div class="share-in" id="shareIn" style="display:none">
+      <input id="shareAmt" inputmode="decimal" placeholder="Mi parte" autocomplete="off">
+      <button data-div="2">½</button><button data-div="3">⅓</button><button data-div="4">¼</button>
+    </div>
+  </div>
   <div class="cats" id="cats"></div>
   <input class="field" id="note" placeholder="Nota o comercio (opcional)" autocomplete="off">
   <input class="field" id="when" type="datetime-local">
@@ -341,6 +358,7 @@ textarea.field{min-height:110px;resize:none;font-size:14px}
 
   <div class="card" style="background:var(--bg)" id="cardsCard"></div>
   <div class="card" style="background:var(--bg)" id="smsCard"></div>
+  <div class="card" style="background:var(--bg)" id="swCard"></div>
 
   <div class="card" style="background:var(--bg)">
     <h3>Tus datos</h3>
@@ -398,12 +416,13 @@ const IN_CATS = [
 ];
 const RETIRO_CAT = {id:'retiro', n:'Retiro', e:'🏧', c:'#5a5a5a'};
 const PAGOTC_CAT = {id:'pagotc', n:'Pago tarjeta', e:'💳', c:'#5a5a5a'};
-const ALL = [...CATS, ...IN_CATS, RETIRO_CAT, PAGOTC_CAT];
-const NOT_SPEND = ['retiro','pagotc'];
+const LIQ_CAT = {id:'liquidacion', n:'Saldar Splitwise', e:'🤝', c:'#5a5a5a'};
+const ALL = [...CATS, ...IN_CATS, RETIRO_CAT, PAGOTC_CAT, LIQ_CAT];
+const NOT_SPEND = ['retiro','pagotc','liquidacion'];
 const catById = id => ALL.find(c=>c.id===id) || CATS.at(-1);
 
 const KEYWORDS = {
-  comida: ['rappi','ifood','didi food','domicil','restaur','cafe','coffee','juan valdez','tostao','starbucks','pizza','burger','hamburg','mcdonald','kfc','frisby','crepes','el corral','subway','sushi','panader','pasteler','helad','food','comida','asader','pollo','wok','dominos','papa john'],
+  comida: ['rappi','ifood','didi food','domicil','restaur','cafe','coffee','juan valdez','tostao','starbucks','pizza','burger','hamburg','mcdonald','kfc','frisby','crepes','el corral','subway','sushi','panader','pasteler','helad','food','comida','asader','pollo','wok','dominos','papa john','carne','parrilla','grill','bbq','bistro','taco','arepa','empanada','bar ','cerveceria','licor'],
   mercado: ['exito','carulla','d1','ara','jumbo','olimpica','supermerc','mercado','makro','pricesmart','alkosto','surtimax','justo y bueno','isimo','tienda','fruver','walmart','oxxo'],
   transporte: ['uber','didi','cabify','indriver','taxi','gasolin','terpel','primax','texaco','esso','mobil','biomax','peaje','transmilenio','tullave','sitp','parquead','parking','avianca','latam','wingo','flypass','metro de'],
   hogar: ['epm','enel','codensa','vanti','gas natural','acueducto','energia','claro','movistar','tigo','etb','wom','arriendo','alquiler','administracion','homecenter','easy','sodimac'],
@@ -436,8 +455,9 @@ const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fCOP = new Intl.NumberFormat('es-CO',{maximumFractionDigits:0});
 const fUSD = new Intl.NumberFormat('es-CO',{minimumFractionDigits:0,maximumFractionDigits:2});
 const fmtCur = (n, cur) => cur==='USD' ? 'US$ '+fUSD.format(Math.round(n*100)/100) : '$ '+fCOP.format(Math.round(n));
-const copOf = t => t.cur==='USD' ? t.amt*(t.rate||S.rate) : t.amt;
-const usdOf = t => t.cur==='USD' ? t.amt : t.amt/(t.rate||S.rate);
+const mine = t => (t.share!=null && t.type==='out') ? t.share : t.amt;   // gasto compartido: solo mi parte
+const copOf = t => t.cur==='USD' ? mine(t)*(t.rate||S.rate) : mine(t);
+const usdOf = t => t.cur==='USD' ? mine(t) : mine(t)/(t.rate||S.rate);
 // Los totales se suman en COP y se muestran en la moneda elegida
 const money = cop => S.view==='USD' ? fmtCur(cop/S.rate,'USD') : fmtCur(cop,'COP');
 const other = cop => S.view==='USD' ? '≈ '+fmtCur(cop,'COP') : '≈ '+fmtCur(cop/S.rate,'USD');
@@ -466,8 +486,10 @@ const BANKS = ['bancolombia','davivienda','daviplata','nequi','bbva','banco de b
 const payOf = t => t.pay || (t.method==='cash' ? 'cash' : (t.card || 'digital'));
 const isCash = t => payOf(t)==='cash';
 const KIND_N = {cred:'Crédito', deb:'Débito', cuenta:'Cuenta'};
+const SPLIT = {id:'splitwise', name:'Lo pagó otro (Splitwise)', short:'splitwise', e:'🤝', c:'#5ee3a1'};
 function payInfo(k){
   if(k==='cash') return CASH;
+  if(k==='splitwise') return SPLIT;
   const c = S.cards[k];
   if(c) return {id:k, name:c.name, short:c.name, e:c.kind==='cuenta'?'🏦':'💳', c:c.c};
   return {id:k, name: k==='digital' ? 'Digital' : 'Tarjeta *'+k, short: k==='digital'?'digital':'*'+k, e:'💳', c:'#8a8a8a'};
@@ -499,7 +521,7 @@ const toLocalInput = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.get
 const inRange = (a,b) => S.tx.filter(t => t.ts>=+a && t.ts<+b);
 const isSpend = t => t.type==='out' && !NOT_SPEND.includes(t.cat);
 const spent = l => l.filter(isSpend).reduce((s,t)=>s+copOf(t),0);
-const earned = l => l.filter(t=>t.type==='in').reduce((s,t)=>s+copOf(t),0);
+const earned = l => l.filter(t=>t.type==='in' && t.cat!=='liquidacion').reduce((s,t)=>s+copOf(t),0);
 
 /* ================= Lector de SMS ================= */
 const strip = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -620,7 +642,7 @@ function render(){
   $('incTotal').textContent = money(mIn);
   $('weekTotal').textContent = money(spent(inRange(weekStart(now), addDays(weekStart(now),7))));
 
-  const mSp = mList.filter(isSpend), mCash = mSp.filter(isCash).reduce((s,t)=>s+copOf(t),0), mCard = mOut - mCash;
+  const mSp = mList.filter(isSpend), mCash = mSp.filter(isCash).reduce((s,t)=>s+copOf(t),0), mCard = mSp.filter(t=>!isCash(t) && payOf(t)!=='splitwise').reduce((s,t)=>s+copOf(t),0);
   const topCard = groupPay(mList).filter(([k])=>k!=='cash')[0];
   $('paySplit').onclick = () => { setPeriod('month',0); showView('balance'); };
   $('paySplit').innerHTML = `<div><span>💵 Efectivo</span><b class="num">${money(mCash)}</b><small>${mOut?Math.round(mCash/mOut*100):0}% del mes</small></div>
@@ -649,9 +671,9 @@ function render(){
       html += `<div class="day"><span>${lbl}</span><span class="num">${dayTot?money(dayTot):''}</span></div>`;
     }
     const c = catById(t.cat), d = new Date(t.ts), sign = t.type==='in'?'+':'−';
-    const main = sign + fmtCur(t.amt, t.cur);
-    const eq = t.cur==='USD' ? '≈ '+fmtCur(copOf(t),'COP') : (S.view==='USD' ? '≈ '+fmtCur(usdOf(t),'USD') : '');
-    html += `<div class="tx ${NOT_SPEND.includes(t.cat)?'ghost':''}" data-id="${t.id}">
+    const main = sign + fmtCur(mine(t), t.cur);
+    const eq = (t.share!=null && t.type==='out') ? `👥 de ${fmtCur(t.amt,t.cur)}` : t.cur==='USD' ? '≈ '+fmtCur(copOf(t),'COP') : (S.view==='USD' ? '≈ '+fmtCur(usdOf(t),'USD') : '');
+    html += `<div class="tx ${NOT_SPEND.includes(t.cat)||(t.share===0&&t.type==='out')?'ghost':''}" data-id="${t.id}">
       <div class="em" style="background:${c.c}2e">${c.e}</div>
       <div class="info"><div class="t">${esc(t.note || t.merchant || c.n)}</div>
       <div class="s">${c.n} · ${pad(d.getHours())}:${pad(d.getMinutes())}<span class="tag" style="background:${payInfo(payOf(t)).c}38;color:#eee">${esc(payInfo(payOf(t)).short)}</span>${t.cur==='USD'?'<span class="tag usd">USD</span>':''}${t.src==='sms'?'<span class="tag">sms</span>':''}</div></div>
@@ -776,7 +798,7 @@ window.onAndroidBack = () => {
 let form = {};
 function segSet(segId, v){ $(segId).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v===v)); }
 function renderCats(){
-  const list = form.type==='in' ? [...IN_CATS, CATS.find(c=>c.id==='transfer'), CATS.find(c=>c.id==='otros')] : [...CATS, ...(form.cat==='retiro'?[RETIRO_CAT]:[]), ...(form.cat==='pagotc'?[PAGOTC_CAT]:[])];
+  const list = form.type==='in' ? [...IN_CATS, LIQ_CAT, CATS.find(c=>c.id==='transfer'), CATS.find(c=>c.id==='otros')] : [...CATS, LIQ_CAT, ...(form.cat==='retiro'?[RETIRO_CAT]:[]), ...(form.cat==='pagotc'?[PAGOTC_CAT]:[])];
   $('cats').innerHTML = list.map(c => `<button class="cat ${form.cat===c.id?'on':''}" style="--c:${c.c}" data-cat="${c.id}"><span class="e">${c.e}</span>${c.n}</button>`).join('');
 }
 function setTitle(){ $('addTitle').textContent = form.id ? 'Editar' : (form.type==='in'?'Nuevo ingreso':'Nuevo gasto'); }
@@ -789,7 +811,7 @@ function openAdd(tx, opts={}){
   $('when').value = toLocalInput(new Date(form.ts));
   segSet('typeSeg', form.type); renderPays();
   $('delBtn').style.display = form.id ? '' : 'none';
-  renderCur(); renderCats(); sizeAmt(); validate();
+  renderCur(); renderCats(); sizeAmt(); renderShare(); validate();
   sheet('addSheet', true);
   if(!tx) setTimeout(()=>$('amt').focus(), 300);
 }
@@ -809,8 +831,30 @@ function renderCur(){
 function sizeAmt(){ $('amt').style.width = Math.max(1,$('amt').value.length)*0.78+0.2+'em'; }
 function validate(){ const v=parseNumber($('amt').value||'0'); $('saveBtn').disabled = !(v>0 && form.cat); }
 $('amt').addEventListener('input', e => { e.target.value = fmtInput(e.target.value); sizeAmt(); renderCur(); validate(); });
+function renderShare(){
+  $('shareBox').style.display = form.type==='out' ? '' : 'none';
+  const on = form.share!=null;
+  $('shareTog').classList.toggle('on', on);
+  $('shareIn').style.display = on ? '' : 'none';
+  $('shareAmt').disabled = !!form.sw;
+  if(on && document.activeElement!==$('shareAmt')) $('shareAmt').value = fmtInput(String(form.share).replace('.',','));
+  $('shareHint').textContent = form.sw ? `Sincronizado con Splitwise: “${form.swDesc||''}”` : on ? 'Solo tu parte cuenta como gasto.' : '¿Lo dividiste con amigos? Solo cuenta tu parte.';
+}
+$('shareTog').onclick = () => {
+  if(form.sw){ toast('Este gasto lo maneja Splitwise'); return; }
+  const total = parseNumber($('amt').value||'0') || 0;
+  form.share = form.share!=null ? null : Math.round(total/2*100)/100;
+  if(form.share==null) delete form.share;
+  renderShare();
+};
+$('shareAmt').addEventListener('input', e => { e.target.value = fmtInput(e.target.value); form.share = parseNumber(e.target.value) || 0; });
+$('shareIn').onclick = e => {
+  const b = e.target.closest('[data-div]'); if(!b || form.sw) return;
+  const total = parseNumber($('amt').value||'0') || 0;
+  form.share = Math.round(total/+b.dataset.div*100)/100; $('shareAmt').value=''; renderShare();
+};
 $('curBtn').onclick = () => { form.cur = form.cur==='USD' ? 'COP' : 'USD'; if(form.cur==='USD' && !form.rate) form.rate = S.rate; renderCur(); $('amt').focus(); };
-$('typeSeg').onclick = e => { const b=e.target.closest('button'); if(!b) return; form.type=b.dataset.v; form.cat = form.type==='in'?'ingreso':null; segSet('typeSeg',form.type); setTitle(); renderCats(); validate(); };
+$('typeSeg').onclick = e => { const b=e.target.closest('button'); if(!b) return; form.type=b.dataset.v; form.cat = form.type==='in'?'ingreso':null; segSet('typeSeg',form.type); setTitle(); renderCats(); renderShare(); validate(); };
 function renderPays(){
   const keys = ['cash', ...cardKeys()];
   if(!keys.includes(form.pay)) keys.push(form.pay);
@@ -830,13 +874,14 @@ $('saveBtn').onclick = () => {
   const t = {...form, amt, note: note===form.merchant ? '' : note, ts, method: form.pay==='cash' ? 'cash' : 'card'};
   if(t.cur==='USD' && !t.rate) t.rate = S.rate;
   if(t.cur==='COP') delete t.rate;
+  if(t.type!=='out' || t.share==null) delete t.share; else t.share = Math.min(t.share, amt);
   if(!t.id){ t.id = uid(); S.tx.push(t); }
   else S.tx = S.tx.map(x => x.id===t.id ? t : x);
   const key = strip(t.merchant || note).trim();
   if(key && t.type==='out' && t.cat!=='otros' && t.cat!=='retiro') S.rules[key] = t.cat;
   if(t.raw){ const h=hash(t.raw); if(!S.hashes.includes(h)) S.hashes.push(h); }
   save(); sheet('addSheet', false); render();
-  toast(`${t.type==='in'?'+':'−'}${fmtCur(amt,t.cur)} · ${catById(t.cat).n}`);
+  toast(`${t.type==='in'?'+':'−'}${fmtCur(mine(t),t.cur)} · ${catById(t.cat).n}${t.share!=null?' (tu parte)':''}`);
 };
 $('delBtn').onclick = () => {
   if(!confirm('¿Eliminar este movimiento?')) return;
@@ -914,6 +959,7 @@ function syncSms(){
   }
   S.smsSince = maxTs || Date.now();
   const added = addParsed(found);
+  if(added.length && S.swKey){ S.swTs = 0; setTimeout(() => swSync(), 500); }
   if(added.length){
     const outs = added.filter(isSpend).reduce((s,t)=>s+copOf(t),0);
     const ins = added.filter(t=>t.type==='in').reduce((s,t)=>s+copOf(t),0);
@@ -947,6 +993,131 @@ function renderSmsCard(){
   const rb = $('rescanBtn'); if(rb) rb.onclick = () => { S.smsSince = +monthStart(new Date()); syncSms(); toast('Revisado'); renderSmsCard(); };
   $('smsCard').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { S.senders = S.senders.filter(x=>x!==b.dataset.rm); save(); renderSmsCard(); });
   const sa = $('senderAdd'); if(sa) sa.onclick = () => { const v = normSender($('senderIn').value); if(v && !S.senders.includes(v)){ S.senders.push(v); save(); } renderSmsCard(); };
+}
+
+/* ================= Splitwise ================= */
+// Con la clave personal de Splitwise:
+//  - gasto que pagaste tú  -> se busca el cobro del banco (mismo monto, ±3 días) y queda solo tu parte
+//  - gasto que pagó otro   -> se agrega tu parte como gasto ("Lo pagó otro")
+//  - pago para saldar      -> la transferencia del banco se marca "Saldar Splitwise" (no es gasto ni ingreso)
+const httpCbs = {};
+window.__httpCb = (id, r) => { const f = httpCbs[id]; delete httpCbs[id]; if(f) f(JSON.parse(r)); };
+function swGet(path, key){
+  const url = 'https://secure.splitwise.com/api/v3.0/' + path, k = key || S.swKey;
+  return new Promise((res, rej) => {
+    if(NATIVE && Android.http){
+      const id = uid();
+      httpCbs[id] = r => r.status===200 ? res(JSON.parse(r.body)) : rej(r.status);
+      Android.http(id, url, k);
+    } else {
+      fetch(url, {headers:{Authorization:'Bearer '+k}}).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(res, rej);
+    }
+  });
+}
+let swBusy = false;
+async function swSync(force){
+  if(!S.swKey || swBusy) return;
+  if(!force && Date.now() - (S.swTs||0) < 20*60e3) return;
+  swBusy = true;
+  try{
+    const since = new Date(Date.now() - 75*864e5).toISOString();
+    const d = await swGet('get_expenses?limit=500&dated_after=' + encodeURIComponent(since));
+    const r = applySplitwise(d.expenses || []);
+    S.swTs = Date.now(); save(); render();
+    if(force || r.changed) toast(r.changed ? `Splitwise: ${r.changed} ajuste${r.changed>1?'s':''}` : 'Splitwise al día');
+  }catch(e){
+    if(force) toast(e===401 ? 'La clave de Splitwise no es válida' : 'No pude conectar con Splitwise');
+  }
+  swBusy = false;
+  if($('setSheet').classList.contains('on')) renderSwCard();
+}
+function applySplitwise(expenses){
+  const me = S.swUser.id, DAY = 864e5;
+  let changed = 0;
+  const seen = new Set();
+  const near = (t, amt, cur, ts, days) => t.cur===cur && Math.abs(t.amt - amt) <= Math.max(1, amt*0.005) && Math.abs(t.ts - ts) <= days*DAY;
+  for(const e of expenses){
+    const u = (e.users||[]).find(x => x.user_id===me || (x.user && x.user.id===me));
+    const sid = 'sw'+e.id;
+    const cur = e.currency_code==='USD' ? 'USD' : 'COP';
+    const ts = +new Date(e.date);
+    const linked = S.tx.filter(t => t.sw===sid);
+    if(e.deleted_at || !u){
+      for(const t of linked){
+        if(t.src==='splitwise') S.tx = S.tx.filter(x => x!==t);
+        else { delete t.share; delete t.sw; delete t.swDesc; if(t.cat==='liquidacion') t.cat = t.swPrevCat || 'transfer'; delete t.swPrevCat; }
+        changed++;
+      }
+      continue;
+    }
+    seen.add(sid);
+    const paid = +u.paid_share || 0, owed = +u.owed_share || 0;
+    if(e.payment){
+      // pago entre amigos para saldar cuentas
+      if(linked.length) continue;
+      const type = paid > 0 ? 'out' : 'in', amt = paid > 0 ? paid : owed;
+      if(!amt) continue;
+      const c = S.tx.filter(t => !t.sw && t.type===type && t.src!=='splitwise' && near(t, amt, cur, ts, 3)).sort((a,b)=>Math.abs(a.ts-ts)-Math.abs(b.ts-ts))[0];
+      if(c){ c.sw = sid; c.swDesc = e.description || 'Pago Splitwise'; c.swPrevCat = c.cat; c.cat = 'liquidacion'; changed++; }
+      continue;
+    }
+    if(paid > 0){
+      // lo pagaste tú: el cobro del banco queda con tu parte
+      let t = linked.find(x => x.src!=='splitwise');
+      if(!t) t = S.tx.filter(x => !x.sw && x.type==='out' && x.src!=='splitwise' && near(x, paid, cur, ts, 3)).sort((a,b)=>Math.abs(a.ts-ts)-Math.abs(b.ts-ts))[0];
+      if(t){
+        if(t.share!==owed || t.sw!==sid){ t.share = owed; t.sw = sid; t.swDesc = e.description; changed++; }
+        const extra = linked.filter(x => x.src==='splitwise');
+        if(extra.length){ S.tx = S.tx.filter(x => !extra.includes(x)); }
+        continue;
+      }
+    }
+    // lo pagó otro (o aún no llega el cobro): se registra tu parte
+    if(owed > 0){
+      let t = linked.find(x => x.src==='splitwise');
+      if(!t){
+        t = {id:uid(), type:'out', src:'splitwise', sw:sid, pay:'splitwise', method:'card', cur, amt:owed, ts, note:e.description||'Splitwise', swDesc:e.description, cat: guessCat(e.description||'', strip(e.description||''))};
+        if(t.cat==='otros') t.cat = 'comida';
+        if(cur==='USD') t.rate = S.rate;
+        S.tx.push(t); changed++;
+      } else if(t.amt!==owed){ t.amt = owed; changed++; }
+    }
+  }
+  return {changed};
+}
+function renderSwCard(){
+  const on = !!S.swKey;
+  const n = S.tx.filter(t => t.sw).length;
+  $('swCard').innerHTML = `<h3>Splitwise</h3>` + (on
+    ? `<div class="switch-row"><span>Conectado como <b>${esc(S.swUser.name||'')}</b></span><span class="status ok">ACTIVO</span></div>
+       <p class="hint">${n} movimiento${n===1?'':'s'} ajustado${n===1?'':'s'}. ${S.swTs?'Última revisión: '+new Date(S.swTs).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</p>
+       <div class="row2"><button class="btn2" id="swNow" style="margin:0;background:var(--surface)">Sincronizar</button><button class="btn2 danger" id="swOff" style="margin:0;background:var(--surface)">Desconectar</button></div>`
+    : `<p class="hint" style="margin-top:0">Conecta Splitwise para que cuente solo <b>tu parte</b> de lo que compartes con amigos, y para que lo que te devuelven (o lo que pagas para saldar) no se cuente como ingreso ni gasto.</p>
+       <ol class="hint" style="padding-left:18px;margin:0 0 10px">
+         <li>Entra a <b>secure.splitwise.com/apps</b> desde el navegador y toca <b>Register your application</b>.</li>
+         <li>Llena nombre (ej. “Gastos”), descripción y cualquier página web, y guarda.</li>
+         <li>Toca <b>Create API key</b> y copia la clave.</li>
+       </ol>
+       <div class="row2"><input class="field" id="swKeyIn" type="password" placeholder="Pega tu clave de Splitwise" autocomplete="off" style="margin:0;flex:2"><button class="btn2" id="swConnect" style="margin:0;background:var(--surface)">Conectar</button></div>`);
+  if(on){
+    $('swNow').onclick = () => swSync(true);
+    $('swOff').onclick = () => {
+      if(!confirm('¿Desconectar Splitwise? Los gastos volverán a contar completos.')) return;
+      applySplitwise(S.tx.filter(t=>t.sw).map(t => ({id:t.sw.slice(2), deleted_at:'x'})));
+      delete S.swKey; delete S.swUser; delete S.swTs; save(); render(); renderSwCard();
+    };
+  } else {
+    $('swConnect').onclick = async () => {
+      const k = $('swKeyIn').value.trim(); if(!k) return;
+      $('swConnect').textContent = '...';
+      try{
+        const d = await swGet('get_current_user', k);
+        S.swKey = k; S.swUser = {id:d.user.id, name:[d.user.first_name, d.user.last_name].filter(Boolean).join(' ')};
+        save(); toast('Splitwise conectado'); await swSync(true);
+      }catch(e){ toast(e===401 ? 'Esa clave no funcionó' : NATIVE ? 'No pude conectar con Splitwise' : 'Splitwise funciona en la app Android'); }
+      renderSwCard();
+    };
+  }
 }
 
 /* ================= Ajustes ================= */
@@ -990,7 +1161,7 @@ $('cardDel').onclick = () => {
 };
 
 function renderSettings(){
-  renderCards();
+  renderCards(); renderSwCard();
   $('rateBig').textContent = fmtCur(S.rate,'COP') + ' / US$';
   $('rateInfo').textContent = S.rateManual ? 'Tasa fijada a mano' : S.rateTs ? 'Automática · ' + new Date(S.rateTs).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : 'Aún sin actualizar';
   $('rateInput').value = '';
@@ -1008,8 +1179,8 @@ $('viewCurBtn').onclick = () => { S.view = S.view==='COP'?'USD':'COP'; save(); r
 
 $('exportBtn').onclick = () => download(`gastos-${toLocalInput(new Date()).slice(0,10)}.json`, JSON.stringify(S), 'application/json');
 $('csvBtn').onclick = () => {
-  const rows = [['fecha','tipo','monto','moneda','tasa','monto_cop','categoria','medio_de_pago','comercio','nota']].concat(
-    [...S.tx].sort((a,b)=>a.ts-b.ts).map(t => [toLocalInput(new Date(t.ts)).replace('T',' '), t.type==='in'?'ingreso':'gasto', t.amt, t.cur, t.cur==='USD'?(t.rate||S.rate):'', Math.round(copOf(t)), catById(t.cat).n, payInfo(payOf(t)).name, t.merchant||'', t.note||'']));
+  const rows = [['fecha','tipo','monto','mi_parte','moneda','tasa','mi_parte_cop','categoria','medio_de_pago','comercio','nota']].concat(
+    [...S.tx].sort((a,b)=>a.ts-b.ts).map(t => [toLocalInput(new Date(t.ts)).replace('T',' '), t.type==='in'?'ingreso':'gasto', t.amt, mine(t), t.cur, t.cur==='USD'?(t.rate||S.rate):'', Math.round(copOf(t)), catById(t.cat).n, payInfo(payOf(t)).name, t.merchant||'', t.note||'']));
   download('gastos.csv', '﻿'+rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n'), 'text/csv');
 };
 $('importBtn').onclick = () => $('importFile').click();
@@ -1048,7 +1219,7 @@ $('bannerSlot').onclick = e => {
   const d = e.target.closest('[data-dismiss]'); if(d){ S.dismissed[d.dataset.dismiss]=1; save(); render(); return; }
   const o = e.target.closest('[data-open]'); if(o){ setPeriod(o.dataset.open,-1); showView('balance'); }
 };
-document.addEventListener('visibilitychange', () => { if(!document.hidden){ S = load(); render(); syncSms(); refreshRate(); } });
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ S = load(); render(); syncSms(); refreshRate(); swSync(); } });
 
 /* Limpieza (v3): revisa los movimientos que vinieron de SMS con las reglas nuevas,
    quita cobros/recordatorios, mensajes de otros números y duplicados. */
@@ -1085,6 +1256,7 @@ refreshRate();
   else if(q.get('view')==='balance') showView('balance');
 })();
 syncSms();
+swSync();
 if(!NATIVE && 'serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
