@@ -159,6 +159,24 @@ textarea.field{min-height:110px;resize:none;font-size:14px}
 .chart i.hi{background:var(--mellow)}
 .chart i.on{background:var(--muted-blue)}
 .chart span{font-size:9px;color:var(--muted)}
+.pays{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 14px;padding:0 18px 2px;scrollbar-width:none}
+.pays::-webkit-scrollbar{display:none}
+.pay{flex:none;padding:10px 14px;border-radius:14px;background:var(--bg);font-weight:700;font-size:13px;color:var(--muted);border:2px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.pay.on{border-color:var(--c);color:var(--text);background:color-mix(in srgb,var(--c) 22%,var(--bg))}
+.pay.add{border:2px dashed var(--line)}
+.paysplit{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-8px 0 18px}
+.paysplit>div{background:var(--surface);border-radius:18px;padding:12px 14px}
+.paysplit span{font-size:12px;color:var(--muted);font-weight:700}
+.paysplit b{display:block;font-size:17px;margin-top:2px}
+.paysplit small{font-size:11px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cardrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.cardrow .sw{width:34px;height:24px;border-radius:6px;flex:none;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff}
+.cardrow .nm{flex:1;min-width:0}
+.cardrow .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cardrow .nm span{font-size:12px;color:var(--muted)}
+.colors{display:flex;gap:10px;margin:4px 0 14px;flex-wrap:wrap}
+.colors button{width:34px;height:34px;border-radius:50%;border:3px solid transparent}
+.colors button.on{border-color:#fff}
 .switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0}
 .status{font-size:12px;font-weight:800;padding:4px 10px;border-radius:10px}
 .status.ok{background:var(--green);color:var(--flossy)}
@@ -202,6 +220,7 @@ textarea.field{min-height:110px;resize:none;font-size:14px}
       <div class="pill inc"><span>Ingresos</span><b class="d num" id="incTotal"></b></div>
       <div class="pill wk"><span>Esta semana</span><b class="d num" id="weekTotal"></b></div>
     </div>
+    <div class="paysplit" id="paySplit"></div>
     <div class="strip" id="strip"></div>
     <div class="legend" id="legend"></div>
     <div id="bannerSlot"></div>
@@ -236,10 +255,11 @@ textarea.field{min-height:110px;resize:none;font-size:14px}
       <div style="background:var(--green);color:var(--flossy)"><span>Ingresos</span><b class="d num" id="bIn"></b></div>
       <div style="background:var(--vinyl);color:var(--riviera)"><span>Neto</span><b class="d num" id="bNet" style="color:#cfe3ff"></b></div>
       <div style="background:var(--surface);color:var(--muted)"><span>💵 Efectivo</span><b class="num" id="bCash" style="color:var(--text)"></b></div>
-      <div style="background:var(--surface);color:var(--muted)"><span>💳 Digital</span><b class="num" id="bCard" style="color:var(--text)"></b></div>
+      <div style="background:var(--surface);color:var(--muted)"><span>💳 Tarjetas</span><b class="num" id="bCard" style="color:var(--text)"></b></div>
       <div style="background:var(--surface);color:var(--muted)"><span>En dólares</span><b class="num" id="bUsd" style="color:var(--text)"></b></div>
       <div style="background:var(--surface);color:var(--muted)"><span>Promedio diario</span><b class="num" id="bAvg" style="color:var(--text)"></b></div>
     </div>
+    <div class="card"><h3>Por medio de pago</h3><div id="bPays"></div></div>
     <div class="card"><h3>Por día</h3><div class="chart" id="bChart"></div></div>
     <div class="card"><h3>Por categoría</h3><div id="bCats"></div></div>
     <div class="card" id="bTopCard"><h3>Dónde más gastaste</h3><div id="bTop"></div></div>
@@ -273,10 +293,8 @@ textarea.field{min-height:110px;resize:none;font-size:14px}
     <input id="amt" class="d num" inputmode="decimal" placeholder="0" autocomplete="off">
   </div>
   <div class="eqline" id="eqLine"></div>
-  <div class="seg" id="methodSeg">
-    <button data-v="cash" class="on">💵 Efectivo</button>
-    <button data-v="card">💳 Digital</button>
-  </div>
+  <div class="hint" style="margin:0 2px 6px">¿Con qué pagaste?</div>
+  <div class="pays" id="pays"></div>
   <div class="cats" id="cats"></div>
   <input class="field" id="note" placeholder="Nota o comercio (opcional)" autocomplete="off">
   <input class="field" id="when" type="datetime-local">
@@ -321,6 +339,7 @@ textarea.field{min-height:110px;resize:none;font-size:14px}
     </div>
   </div>
 
+  <div class="card" style="background:var(--bg)" id="cardsCard"></div>
   <div class="card" style="background:var(--bg)" id="smsCard"></div>
 
   <div class="card" style="background:var(--bg)">
@@ -333,6 +352,22 @@ textarea.field{min-height:110px;resize:none;font-size:14px}
     <button class="btn2" id="csvBtn" style="background:var(--surface)">Descargar CSV (Excel)</button>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
   </div>
+</div></div>
+
+<!-- TARJETA -->
+<div class="sheet" id="cardSheet"><div class="sheet-inner">
+  <div class="grab"></div>
+  <h2 class="d" id="cardTitle">Tarjeta</h2>
+  <input class="field" id="cardName" placeholder="Nombre (ej. Visa Bancolombia)" autocomplete="off">
+  <input class="field" id="cardLast4" inputmode="numeric" maxlength="4" placeholder="Últimos 4 dígitos (opcional)" autocomplete="off">
+  <div class="seg" id="cardKind">
+    <button data-v="cred">Crédito</button>
+    <button data-v="deb">Débito</button>
+    <button data-v="cuenta">Cuenta / billetera</button>
+  </div>
+  <div class="colors" id="cardColors"></div>
+  <button class="primary d" id="cardSave">GUARDAR</button>
+  <button class="btn2 danger" id="cardDel">Eliminar tarjeta</button>
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -378,7 +413,7 @@ const KEYWORDS = {
   personal: ['peluquer','barber','spa','salon','cosmet','perfum','sephora','natura','yanbal'],
 };
 
-const DEFAULTS = {tx:[], rules:{}, hashes:[], dismissed:{}, rate:4000, rateTs:0, rateManual:false, view:'COP', smsSince:0, ignored:[]};
+const DEFAULTS = {tx:[], rules:{}, hashes:[], dismissed:{}, rate:4000, rateTs:0, rateManual:false, view:'COP', smsSince:0, ignored:[], cards:{}};
 let S = load();
 function load(){
   try{
@@ -386,6 +421,7 @@ function load(){
     if(d && Array.isArray(d.tx)){
       const s = Object.assign({}, DEFAULTS, d);
       s.tx.forEach(t => { if(!t.cur) t.cur = 'COP'; });   // datos de la versión anterior
+      s.tx.forEach(t => { if(!t.pay) t.pay = t.method==='cash' ? 'cash' : (t.card || 'digital'); });
       return s;
     }
   }catch(e){}
@@ -419,6 +455,31 @@ async function refreshRate(force){
     }catch(e){}
   }
   if(force) toast('Sin conexión: se mantiene la última tasa');
+}
+
+/* ================= Medios de pago ================= */
+const CASH = {id:'cash', name:'Efectivo', short:'efectivo', e:'💵', c:'#2f9a24'};
+const CARD_COLORS = ['#1F6BED','#FF1EC7','#FF4283','#0759A2','#E76290','#C60707','#518DFF','#6E1221','#116B09','#F4FF1E'];
+const BANKS = ['bancolombia','davivienda','daviplata','nequi','bbva','banco de bogota','av villas','occidente','banco popular','scotiabank','colpatria','itau','falabella','nubank','nu colombia','rappipay','lulo','movii','dale','caja social','serfinanza','pichincha','gnb'];
+const payOf = t => t.pay || (t.method==='cash' ? 'cash' : (t.card || 'digital'));
+const isCash = t => payOf(t)==='cash';
+const KIND_N = {cred:'Crédito', deb:'Débito', cuenta:'Cuenta'};
+function payInfo(k){
+  if(k==='cash') return CASH;
+  const c = S.cards[k];
+  if(c) return {id:k, name:c.name, short:c.name, e:c.kind==='cuenta'?'🏦':'💳', c:c.c};
+  return {id:k, name: k==='digital' ? 'Digital' : 'Tarjeta *'+k, short: k==='digital'?'digital':'*'+k, e:'💳', c:'#8a8a8a'};
+}
+function ensureCard(key, bank, kind){
+  if(!key || key==='cash' || S.cards[key]) return;
+  const last4 = /^\d{4}$/.test(key) ? key : '';
+  const name = [bank ? bank.replace(/\b\w/g, x=>x.toUpperCase()) : (last4 ? 'Tarjeta' : 'Digital'), kind && kind!=='cuenta' ? KIND_N[kind] : '', last4 ? '*'+last4 : ''].filter(Boolean).join(' ');
+  S.cards[key] = {name, kind: kind||'', bank: bank||'', last4, c: CARD_COLORS[Object.keys(S.cards).length % CARD_COLORS.length]};
+}
+// tarjetas ordenadas por uso
+function cardKeys(){
+  const use = {}; S.tx.forEach(t => { const k=payOf(t); if(k!=='cash') use[k]=(use[k]||0)+1; });
+  return [...new Set([...Object.keys(S.cards), ...Object.keys(use)])].sort((a,b)=>(use[b]||0)-(use[a]||0));
 }
 
 /* ================= Fechas ================= */
@@ -497,9 +558,12 @@ function parseSMS(text, fallbackTs){
     else d.setHours(base.getHours(), base.getMinutes());
     if(!isNaN(d) && Math.abs(d-Date.now()) < 400*864e5 && d <= Date.now()+864e5) ts = +d;
   }
-  const card = (t.match(/\*\s?(\d{4})\b/)||[])[1] || '';
+  const card = (t.match(/(?:\*|terminad[ao] en|finalizad[ao] en|t\.?\s?cred\.?|t\.?\s?deb\.?|\bTC|\bTD|tarjeta(?: de)?(?: credito| crédito| debito| débito)?(?: no\.?)?)\s?\*?\s?(\d{4})\b/i)||[])[1] || '';
+  const bank = BANKS.find(b => low.includes(b)) || '';
+  const kind = /t\.?\s?cred|credito|\btc\b/.test(low) ? 'cred' : /t\.?\s?deb|debito|\btd\b/.test(low) ? 'deb' : /cuenta|ahorro|nequi|daviplata|billetera|movii|dale/.test(low) ? 'cuenta' : '';
+  const pay = card || (bank ? bank.replace(/\s/g,'') : 'digital');
   if(!cat) cat = type==='in' ? (/nomina|salario|sueldo/.test(low) ? 'ingreso' : /reembolso|devoluc/.test(low) ? 'reembolso' : 'recibido') : guessCat(merchant, low);
-  return {amt, cur, type, cat, merchant, ts, card, raw:t};
+  return {amt, cur, type, cat, merchant, ts, card, bank, kind, pay, raw:t};
 }
 
 function guessCat(merchant, low){
@@ -534,6 +598,12 @@ function render(){
   $('incTotal').textContent = money(mIn);
   $('weekTotal').textContent = money(spent(inRange(weekStart(now), addDays(weekStart(now),7))));
 
+  const mSp = mList.filter(isSpend), mCash = mSp.filter(isCash).reduce((s,t)=>s+copOf(t),0), mCard = mOut - mCash;
+  const topCard = groupPay(mList).filter(([k])=>k!=='cash')[0];
+  $('paySplit').onclick = () => { setPeriod('month',0); showView('balance'); };
+  $('paySplit').innerHTML = `<div><span>💵 Efectivo</span><b class="num">${money(mCash)}</b><small>${mOut?Math.round(mCash/mOut*100):0}% del mes</small></div>
+    <div><span>💳 Tarjetas</span><b class="num">${money(mCard)}</b><small>${topCard ? 'Más usada: '+esc(payInfo(topCard[0]).name) : 'sin movimientos'}</small></div>`;
+
   const byCat = groupCat(mList);
   $('strip').innerHTML = byCat.map(([id,v]) => `<i style="flex:${v};background:${catById(id).c}"></i>`).join('');
   $('legend').innerHTML = byCat.slice(0,6).map(([id,v]) => `<span><i class="dot" style="background:${catById(id).c}"></i>${catById(id).n} ${Math.round(v/mOut*100)}%</span>`).join('');
@@ -562,12 +632,17 @@ function render(){
     html += `<div class="tx ${t.cat==='retiro'?'ghost':''}" data-id="${t.id}">
       <div class="em" style="background:${c.c}2e">${c.e}</div>
       <div class="info"><div class="t">${esc(t.note || t.merchant || c.n)}</div>
-      <div class="s">${c.n} · ${pad(d.getHours())}:${pad(d.getMinutes())}<span class="tag">${t.method==='cash'?'efectivo':'digital'}</span>${t.cur==='USD'?'<span class="tag usd">USD</span>':''}${t.src==='sms'?'<span class="tag">sms</span>':''}</div></div>
+      <div class="s">${c.n} · ${pad(d.getHours())}:${pad(d.getMinutes())}<span class="tag" style="background:${payInfo(payOf(t)).c}38;color:#eee">${esc(payInfo(payOf(t)).short)}</span>${t.cur==='USD'?'<span class="tag usd">USD</span>':''}${t.src==='sms'?'<span class="tag">sms</span>':''}</div></div>
       <div class="a num ${t.type==='in'?'in':''}"><b>${main}</b>${eq?`<small>${eq}</small>`:''}</div></div>`;
   }
   $('list').innerHTML = html;
 }
 
+function groupPay(list){
+  const m = {};
+  list.filter(isSpend).forEach(t => { const k=payOf(t); m[k]=(m[k]||0)+copOf(t); });
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+}
 function groupCat(list){
   const m = {};
   list.filter(isSpend).forEach(t => m[t.cat]=(m[t.cat]||0)+copOf(t));
@@ -627,8 +702,10 @@ function renderBalance(){
   $('bCats').innerHTML = g.length ? g.map(([id,v]) => { const c=catById(id); return `<div class="cbar"><div class="l"><span>${c.e} ${c.n}</span><span class="num">${money(v)} <span class="muted">${Math.round(v/tot*100)}%</span></span></div><div class="track"><div class="fill" style="width:${v/top*100}%;background:${c.c}"></div></div></div>`; }).join('') : '<p class="muted">Nada por aquí.</p>';
 
   const outs = list.filter(isSpend);
-  $('bCash').textContent = money(outs.filter(t=>t.method==='cash').reduce((s,t)=>s+copOf(t),0));
-  $('bCard').textContent = money(outs.filter(t=>t.method!=='cash').reduce((s,t)=>s+copOf(t),0));
+  $('bCash').textContent = money(outs.filter(isCash).reduce((s,t)=>s+copOf(t),0));
+  $('bCard').textContent = money(outs.filter(t=>!isCash(t)).reduce((s,t)=>s+copOf(t),0));
+  const gp = groupPay(list), topP = gp[0]?.[1]||1;
+  $('bPays').innerHTML = gp.length ? gp.map(([k,v]) => { const c=payInfo(k), n=outs.filter(t=>payOf(t)===k).length; return `<div class="cbar"><div class="l"><span>${c.e} ${esc(c.name)} <span class="muted" style="font-size:12px">· ${n}</span></span><span class="num">${money(v)} <span class="muted">${Math.round(v/tot*100)}%</span></span></div><div class="track"><div class="fill" style="width:${v/topP*100}%;background:${c.c}"></div></div></div>`; }).join('') : '<p class="muted">Nada por aquí.</p>';
   $('bUsd').textContent = fmtCur(outs.filter(t=>t.cur==='USD').reduce((s,t)=>s+t.amt,0),'USD');
   const days = Math.max(1, Math.ceil((Math.min(+b, Date.now()) - +a)/864e5));
   $('bAvg').textContent = money(tot/days);
@@ -667,6 +744,7 @@ document.querySelectorAll('.sheet').forEach(sh => {
 });
 // botón "atrás" de Android
 window.onAndroidBack = () => {
+  if(openSheet==='cardSheet'){ closeCard(); return 'handled'; }
   if(openSheet){ sheet(openSheet,false); return 'handled'; }
   if($('balance').classList.contains('on')){ showView('home'); return 'handled'; }
   return '';
@@ -681,13 +759,13 @@ function renderCats(){
 }
 function setTitle(){ $('addTitle').textContent = form.id ? 'Editar' : (form.type==='in'?'Nuevo ingreso':'Nuevo gasto'); }
 function openAdd(tx, opts={}){
-  form = tx ? {...tx} : {type: opts.type||'out', method: opts.method||'cash', cur:'COP', cat: opts.type==='in'?'ingreso':null, amt:'', note:'', ts:Date.now()};
+  form = tx ? {...tx, pay: payOf(tx)} : {type: opts.type||'out', pay: opts.pay || (opts.type==='in' ? (cardKeys()[0]||'digital') : 'cash'), cur:'COP', cat: opts.type==='in'?'ingreso':null, amt:'', note:'', ts:Date.now()};
   setTitle();
   $('addSrc').textContent = form.src==='sms' ? 'desde SMS' : '';
   $('amt').value = form.amt ? fmtInput(String(form.amt).replace('.',',')) : '';
   $('note').value = form.note || form.merchant || '';
   $('when').value = toLocalInput(new Date(form.ts));
-  segSet('typeSeg', form.type); segSet('methodSeg', form.method);
+  segSet('typeSeg', form.type); renderPays();
   $('delBtn').style.display = form.id ? '' : 'none';
   renderCur(); renderCats(); sizeAmt(); validate();
   sheet('addSheet', true);
@@ -711,13 +789,23 @@ function validate(){ const v=parseNumber($('amt').value||'0'); $('saveBtn').disa
 $('amt').addEventListener('input', e => { e.target.value = fmtInput(e.target.value); sizeAmt(); renderCur(); validate(); });
 $('curBtn').onclick = () => { form.cur = form.cur==='USD' ? 'COP' : 'USD'; if(form.cur==='USD' && !form.rate) form.rate = S.rate; renderCur(); $('amt').focus(); };
 $('typeSeg').onclick = e => { const b=e.target.closest('button'); if(!b) return; form.type=b.dataset.v; form.cat = form.type==='in'?'ingreso':null; segSet('typeSeg',form.type); setTitle(); renderCats(); validate(); };
-$('methodSeg').onclick = e => { const b=e.target.closest('button'); if(!b) return; form.method=b.dataset.v; segSet('methodSeg',form.method); };
+function renderPays(){
+  const keys = ['cash', ...cardKeys()];
+  if(!keys.includes(form.pay)) keys.push(form.pay);
+  $('pays').innerHTML = keys.map(k => { const c=payInfo(k); return `<button class="pay ${form.pay===k?'on':''}" style="--c:${c.c}" data-pay="${esc(k)}">${c.e} ${esc(c.name)}</button>`; }).join('')
+    + `<button class="pay add" data-pay="+">＋ Tarjeta</button>`;
+}
+$('pays').onclick = e => {
+  const b = e.target.closest('.pay'); if(!b) return;
+  if(b.dataset.pay==='+'){ openCard(null, 'addSheet'); return; }
+  form.pay = b.dataset.pay; renderPays();
+};
 $('cats').onclick = e => { const b=e.target.closest('.cat'); if(!b) return; form.cat=b.dataset.cat; renderCats(); validate(); };
 $('saveBtn').onclick = () => {
   const amt = parseNumber($('amt').value);
   const note = $('note').value.trim();
   const ts = $('when').value ? +new Date($('when').value) : Date.now();
-  const t = {...form, amt, note: note===form.merchant ? '' : note, ts};
+  const t = {...form, amt, note: note===form.merchant ? '' : note, ts, method: form.pay==='cash' ? 'cash' : 'card'};
   if(t.cur==='USD' && !t.rate) t.rate = S.rate;
   if(t.cur==='COP') delete t.rate;
   if(!t.id){ t.id = uid(); S.tx.push(t); }
@@ -750,7 +838,7 @@ function runParse(){
   else if(!parsedList.length) $('smsResults').innerHTML = `<div class="parsed muted">No encontré un monto. Revisa que el mensaje incluya el valor (ej. $45.000 o USD 12,50).</div>`;
   else $('smsResults').innerHTML = parsedList.map((p,i) => { const c=catById(p.cat), d=new Date(p.ts); return `<div class="parsed">
     <div class="big d num" style="${p.type==='in'?'color:var(--mellow)':''}">${p.type==='in'?'+':'−'}${fmtCur(p.amt,p.cur)}</div>
-    <div>${c.e} ${c.n} · ${esc(p.merchant||'Sin comercio')}${p.card?` · *${p.card}`:''}</div>
+    <div>${c.e} ${c.n} · ${esc(p.merchant||'Sin comercio')} · 💳 ${esc(S.cards[p.pay]?.name || (p.card?'*'+p.card:p.bank||'digital'))}</div>
     <div class="muted">${d.getDate()} ${MES[d.getMonth()].slice(0,3)} ${pad(d.getHours())}:${pad(d.getMinutes())}${p.dup?' · <span class="danger">ya registrado</span>':''} · <u data-edit="${i}">editar</u></div></div>`; }).join('');
   const n = parsedList.filter(p=>!p.dup).length;
   $('smsSave').disabled = !n;
@@ -758,10 +846,10 @@ function runParse(){
 }
 $('smsText').addEventListener('input', runParse);
 $('smsResults').onclick = e => { const ed = e.target.closest('[data-edit]'); if(ed) openAdd(toTx(parsedList[+ed.dataset.edit])); };
-function toTx(p){ const t = {type:p.type, method:'card', cur:p.cur, cat:p.cat, amt:p.amt, merchant:p.merchant, note:'', ts:p.ts, src:'sms', raw:p.raw, card:p.card}; if(p.from) t.from=p.from; if(p.cur==='USD') t.rate=S.rate; return t; }
+function toTx(p){ const t = {type:p.type, method:'card', pay:p.pay||'digital', cur:p.cur, cat:p.cat, amt:p.amt, merchant:p.merchant, note:'', ts:p.ts, src:'sms', raw:p.raw, card:p.card}; if(p.from) t.from=p.from; if(p.cur==='USD') t.rate=S.rate; return t; }
 function addParsed(list){
   const added=[];
-  for(const p of list){ if(p.dup) continue; const t={...toTx(p), id:uid()}; S.tx.push(t); S.hashes.push(hash(p.raw)); added.push(t); }
+  for(const p of list){ if(p.dup) continue; ensureCard(p.pay, p.bank, p.kind); const t={...toTx(p), id:uid()}; S.tx.push(t); S.hashes.push(hash(p.raw)); added.push(t); }
   if(S.hashes.length>3000) S.hashes = S.hashes.slice(-3000);
   save(); render();
   return added;
@@ -840,7 +928,47 @@ function renderSmsCard(){
 }
 
 /* ================= Ajustes ================= */
+function renderCards(){
+  const keys = cardKeys(), now = new Date(), ml = inRange(monthStart(now), addMonths(monthStart(now),1));
+  $('cardsCard').innerHTML = `<h3>Tarjetas y cuentas</h3>
+    <p class="hint" style="margin-top:0">Se crean solas con los últimos 4 dígitos que trae cada SMS. Toca una para ponerle nombre y color.</p>
+    ${keys.map(k => { const c=payInfo(k), sp=spent(ml.filter(t=>payOf(t)===k)); const cd=S.cards[k]||{};
+      return `<div class="cardrow" data-card="${esc(k)}"><div class="sw" style="background:${c.c}">${cd.last4||''}</div>
+      <div class="nm"><b>${esc(c.name)}</b><span>${KIND_N[cd.kind]||'Sin tipo'} · este mes ${money(sp)}</span></div><span class="muted">›</span></div>`; }).join('')}
+    <button class="btn2" id="addCardBtn" style="background:var(--surface)">＋ Agregar tarjeta</button>`;
+  $('cardsCard').querySelectorAll('[data-card]').forEach(r => r.onclick = () => openCard(r.dataset.card, 'setSheet'));
+  $('addCardBtn').onclick = () => openCard(null, 'setSheet');
+}
+let cardEdit = null;
+function openCard(key, back){
+  const c = key ? (S.cards[key] || {name: payInfo(key).name, kind:'', last4: /^\d{4}$/.test(key)?key:'', c:'#8a8a8a'}) : {name:'', kind:'cred', last4:'', c: CARD_COLORS[Object.keys(S.cards).length % CARD_COLORS.length]};
+  cardEdit = {key, back, ...c};
+  $('cardTitle').textContent = key ? 'Editar tarjeta' : 'Nueva tarjeta';
+  $('cardName').value = c.name; $('cardLast4').value = c.last4 || ''; $('cardLast4').disabled = !!key;
+  segSet('cardKind', c.kind); renderColors();
+  $('cardDel').style.display = key && key!=='digital' ? '' : 'none';
+  sheet('cardSheet', true);
+}
+function renderColors(){ $('cardColors').innerHTML = CARD_COLORS.map(x => `<button style="background:${x}" class="${x===cardEdit.c?'on':''}" data-c="${x}" aria-label="color"></button>`).join(''); }
+$('cardColors').onclick = e => { const b=e.target.closest('[data-c]'); if(b){ cardEdit.c=b.dataset.c; renderColors(); } };
+$('cardKind').onclick = e => { const b=e.target.closest('button'); if(b){ cardEdit.kind=b.dataset.v; segSet('cardKind',b.dataset.v); } };
+function closeCard(){ const back = cardEdit.back; sheet('cardSheet', false); if(back==='addSheet'){ renderPays(); sheet('addSheet', true); } else if(back==='setSheet'){ renderSettings(); sheet('setSheet', true); } }
+$('cardSave').onclick = () => {
+  const last4 = $('cardLast4').value.replace(/\D/g,'').slice(0,4);
+  const name = $('cardName').value.trim() || (last4 ? 'Tarjeta *'+last4 : 'Tarjeta');
+  let key = cardEdit.key || (last4.length===4 ? last4 : 'c'+uid());
+  S.cards[key] = {...(S.cards[key]||{}), name, kind: cardEdit.kind||'', last4: cardEdit.key ? (S.cards[key]?.last4||cardEdit.last4||'') : last4, c: cardEdit.c};
+  save(); render();
+  if(cardEdit.back==='addSheet') form.pay = key;
+  toast('Tarjeta guardada'); closeCard();
+};
+$('cardDel').onclick = () => {
+  if(!confirm('¿Eliminar esta tarjeta? Los movimientos se conservan.')) return;
+  delete S.cards[cardEdit.key]; save(); render(); closeCard();
+};
+
 function renderSettings(){
+  renderCards();
   $('rateBig').textContent = fmtCur(S.rate,'COP') + ' / US$';
   $('rateInfo').textContent = S.rateManual ? 'Tasa fijada a mano' : S.rateTs ? 'Automática · ' + new Date(S.rateTs).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : 'Aún sin actualizar';
   $('rateInput').value = '';
@@ -858,8 +986,8 @@ $('viewCurBtn').onclick = () => { S.view = S.view==='COP'?'USD':'COP'; save(); r
 
 $('exportBtn').onclick = () => download(`gastos-${toLocalInput(new Date()).slice(0,10)}.json`, JSON.stringify(S), 'application/json');
 $('csvBtn').onclick = () => {
-  const rows = [['fecha','tipo','monto','moneda','tasa','monto_cop','categoria','metodo','comercio','nota']].concat(
-    [...S.tx].sort((a,b)=>a.ts-b.ts).map(t => [toLocalInput(new Date(t.ts)).replace('T',' '), t.type==='in'?'ingreso':'gasto', t.amt, t.cur, t.cur==='USD'?(t.rate||S.rate):'', Math.round(copOf(t)), catById(t.cat).n, t.method==='cash'?'efectivo':'digital', t.merchant||'', t.note||'']));
+  const rows = [['fecha','tipo','monto','moneda','tasa','monto_cop','categoria','medio_de_pago','comercio','nota']].concat(
+    [...S.tx].sort((a,b)=>a.ts-b.ts).map(t => [toLocalInput(new Date(t.ts)).replace('T',' '), t.type==='in'?'ingreso':'gasto', t.amt, t.cur, t.cur==='USD'?(t.rate||S.rate):'', Math.round(copOf(t)), catById(t.cat).n, payInfo(payOf(t)).name, t.merchant||'', t.note||'']));
   download('gastos.csv', '﻿'+rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n'), 'text/csv');
 };
 $('importBtn').onclick = () => $('importFile').click();
@@ -870,6 +998,7 @@ $('importFile').onchange = async e => {
     if(!Array.isArray(d.tx)) throw 0;
     const ids = new Set(S.tx.map(t=>t.id));
     S.tx.push(...d.tx.filter(t => !ids.has(t.id)).map(t => ({cur:'COP', ...t})));
+    S.cards = {...(d.cards||{}), ...S.cards};
     S.rules = {...d.rules, ...S.rules}; S.hashes = [...new Set([...S.hashes, ...(d.hashes||[])])];
     save(); render(); toast('Datos importados');
   }catch(err){ toast('Archivo no válido'); }
@@ -886,7 +1015,7 @@ let tT;
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(tT); tT=setTimeout(()=>t.classList.remove('on'), 3400); }
 
 $('addBtn').onclick = () => openAdd(null);
-$('incBtn').onclick = () => openAdd(null, {type:'in', method:'card'});
+$('incBtn').onclick = () => openAdd(null, {type:'in'});
 $('smsBtn').onclick = () => { renderSmsAuto(); sheet('smsSheet', true); };
 $('balBtn').onclick = () => { setPeriod('week',0); showView('balance'); };
 $('backBtn').onclick = () => showView('home');
@@ -906,8 +1035,8 @@ refreshRate();
   const sms = q.get('sms') || [q.get('title'), q.get('text')].filter(Boolean).join(' ');
   if(q.toString()) history.replaceState(null, '', location.pathname);
   if(sms) handleIncoming(sms);
-  else if(q.get('add')) openAdd(null, {method: q.get('add')==='card'?'card':'cash'});
-  else if(q.get('income')) openAdd(null, {type:'in', method:'card'});
+  else if(q.get('add')) openAdd(null, {pay: q.get('add')==='cash' ? 'cash' : undefined});
+  else if(q.get('income')) openAdd(null, {type:'in'});
   else if(q.get('paste')) { renderSmsAuto(); sheet('smsSheet', true); }
   else if(q.get('view')==='balance') showView('balance');
 })();
