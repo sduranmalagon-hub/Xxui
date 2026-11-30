@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/wg_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:padding="12dp" android:gravity="center_horizontal" android:background="@drawable/wg_bg_rosa">
+    android:orientation="vertical" android:padding="12dp" android:gravity="center_horizontal" android:background="@drawable/wg_bg_marfil">
     <LinearLayout android:id="@+id/wg_open" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
         <TextView android:id="@+id/wg_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="HOY"
             android:textSize="11sp" android:textStyle="bold" android:textColor="#141414" android:letterSpacing="0.06" />

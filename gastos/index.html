@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#FFD3E2">
+<meta name="theme-color" content="#FFF9F0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,20 +15,22 @@
 @font-face{font-family:'Bowlby';src:url(bowlby.woff2) format('woff2');font-display:swap}
 :root{
   /* paleta */
-  --green:#116B09; --berry:#1F6BED; --cherry:#6E1221; --flossy:#FF7FAB; --mellow:#F4FF1E; --taffy:#E76290;
-  --hot:#FF4283; --magenta:#FF1EC7; --vinyl:#0759A2; --red:#C60707; --muted-blue:#518DFF; --riviera:#5196E8;
+  /* paleta: blanco y negro con acentos en azul y rojo */
+  --crimson:#D7263D; --crimson2:#B90000; --dodger:#0197F6; --sky:#68C5DB; --sky2:#7BA5D5; --pacific:#448FA3; --prussian:#02182B; --ivory:#FFF9F0;
+  --green:var(--dodger); --berry:#141414; --cherry:var(--crimson); --flossy:#FFFFFF; --mellow:var(--crimson); --taffy:#FFFFFF;
+  --hot:var(--crimson); --magenta:#141414; --vinyl:var(--prussian); --red:var(--crimson2); --muted-blue:var(--sky); --riviera:var(--sky2);
 
   --ink:#141414; --paper:#ffffff; --fg:#141414;
-  --bg:#FFD3E2;                      /* fondo (rosa por defecto) */
-  --on-bg:#141414; --on-bg-muted:#7a3a55;
-  --surface:#ffffff; --surface2:#F2ECE6; --field:#FFF2F6; --line:#141414;
+  --bg:#FFF9F0;                      /* fondo marfil por defecto */
+  --on-bg:#141414; --on-bg-muted:#6b6470;
+  --surface:#ffffff; --surface2:#EFEBE5; --field:#F6F2EC; --line:#141414;
   --text:#141414; --muted:#6b6470;
   --stk:0 0 0 3px #fff, 3px 4px 0 3px var(--ink);       /* sticker: borde blanco + sombra dura */
   --stk-sm:2px 3px 0 0 var(--ink);
   --r:24px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
 }
-:root[data-theme=blanco]{ --bg:#FFFFFF; --on-bg-muted:#6b6470; --field:#F7F3EE; --stk:3px 4px 0 0 var(--ink) }
-:root[data-theme=rojo]{ --bg:#C60707; --on-bg:#FFFFFF; --on-bg-muted:#FFC2D4; }
+:root[data-theme=blanco]{ --bg:#FFFFFF; --field:#F5F5F5; --stk:3px 4px 0 0 var(--ink) }
+:root[data-theme=gris]{ --bg:#ECECEC; }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--text)}
 body{font:15px/1.4 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
@@ -243,8 +245,7 @@ details summary{cursor:pointer}
 
 /* modo oscuro: stickers sobre fondo oscuro */
 :root[data-mode=oscuro]{--ink:#ECE8EC; --stk:3px 4px 0 0 #000; --stk-sm:2px 3px 0 0 #000; --paper:#1d1d1f; --surface:#1d1d1f; --surface2:#2c2c2f; --field:#27272a; --text:#f4f4f5; --fg:#f4f4f5; --muted:#a8a1a7; --on-bg:#ffffff; --on-bg-muted:#cfc8ce; --bg:#121212}
-:root[data-mode=oscuro][data-theme=rosa]{--bg:#2A1220}
-:root[data-mode=oscuro][data-theme=rojo]{--bg:#3A0707}
+:root[data-mode=oscuro][data-theme=gris]{--bg:#02182B}
 :root[data-mode=oscuro] .tx+.tx,:root[data-mode=oscuro] .cardrow,:root[data-mode=oscuro] .sender,:root[data-mode=oscuro] .budrow{border-color:#3a3a3e}
 :root[data-mode=oscuro] input[type=datetime-local]{color-scheme:dark}
 
@@ -351,6 +352,58 @@ body{padding-bottom:calc(var(--safe-b) + 110px)}
 .tipcard .bub{background:#fff;color:#141414;border:2.5px solid var(--ink);border-radius:18px;padding:10px 12px;font-size:13px;font-weight:700;position:relative}
 .tipcard .bub b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
 .tipcard .bub button{display:block;margin-top:8px;font-size:12px;font-weight:900;text-decoration:underline}
+
+/* ===== paleta blanco y negro con acentos ===== */
+.brand{letter-spacing:.02em}
+.hero{background:#141414;color:#fff}
+.hero .lbl,.hero .eq{color:var(--sky)}
+.hero .amt{color:#fff;-webkit-text-stroke:0}
+.hero .row{border-top-color:rgba(255,255,255,.3)}
+.hero .row b{color:#fff}
+.pill.inc,.pill.wk{color:#fff}
+.pill.inc b,.pill.wk b{-webkit-text-stroke:0}
+.banner{color:#fff}.banner b{color:#fff;-webkit-text-stroke:0}
+.banner button{background:#fff;color:#141414}.banner .x{color:#fff}
+.fab{color:#fff}.fab svg{stroke:#fff}
+.primary{color:#fff}
+.toast{background:#141414;color:#fff}
+:root[data-mode=oscuro] .toast{background:#fff;color:#141414}
+.nav.on{background:#141414;color:#fff}
+:root[data-mode=oscuro] .nav.on{background:#fff;color:#141414}
+.seg button.on{background:#141414;color:#fff}
+:root[data-mode=oscuro] .seg button.on{background:#fff;color:#141414}
+#typeSeg button[data-v=in].on{background:var(--dodger);color:#fff}
+.cur-btn{background:#141414;color:#fff}.cur-btn.usd{background:var(--dodger);color:#fff}
+.amount input{color:var(--crimson)}
+.chip b{color:var(--dodger)}
+.bhero{background:#141414;color:#fff}.bhero .lbl{color:var(--sky)}.bhero .amt{color:#fff;-webkit-text-stroke:0}
+.trio small.sub b{color:#fff}
+.avg{background:var(--sky)}
+.tx .a.in b{color:var(--dodger)}
+.mission.t-d{background:#141414;color:#fff}
+.mission.t-w{background:var(--dodger);color:#fff}
+.mission.t-m{background:var(--crimson);color:#fff}
+.mission .bar2{background:rgba(255,255,255,.22);border-color:#141414}
+.mission .bar2 i{background:#fff}
+.mission.warn .bar2 i{background:var(--sky)}
+.mission .st button{background:#fff;color:#141414}
+.mission .st button.ghost{background:transparent;color:#fff;border-color:#fff}
+.mdots span.ok{background:#fff}.mdots span.fail{background:#141414;color:#fff}.mdots span.now{background:var(--sky)}
+.streak{background:var(--crimson);color:#fff}.rate{background:var(--dodger);color:#fff}
+.trk i.ok{background:var(--dodger)}.trk i.fail{background:var(--crimson)}.trk i.now{background:#141414}
+.hist.ok b{color:var(--dodger)}.hist.fail b{color:var(--crimson)}
+.rank .pos{color:#fff}.rank:nth-child(3) .pos{color:#141414}
+.status.ok{background:var(--dodger);color:#fff}.status.off{background:var(--crimson);color:#fff}
+.chart i.hi{background:var(--crimson)}
+.cbar .fill.warn{background:var(--crimson)!important}.cbar .fill.over{background:var(--crimson2)!important}
+.tipcard{background:var(--sky)}
+.pay.on{background:color-mix(in srgb,var(--c) 22%,#fff)}
+.filters .pay.on{background:#141414;color:#fff}
+:root[data-mode=oscuro] .filters .pay.on{background:#fff;color:#141414}
+.char.on{background:var(--sky)}
+.tog.on{background:var(--dodger)}.tog.on::after{background:#fff}
+.sticker.lock{background:var(--surface2)!important}
+.mission.fail{filter:none;opacity:.62}
 </style>
 </head>
 <body>
@@ -481,9 +534,9 @@ body{padding-bottom:calc(var(--safe-b) + 110px)}
     <h3>Interfaz</h3>
     <div class="hint" style="margin:0 2px 8px">Color de fondo</div>
     <div class="themes" id="themeSel">
-      <button data-th="rosa"><i style="background:#FFD3E2"></i>Rosa</button>
+      <button data-th="marfil"><i style="background:#FFF9F0"></i>Marfil</button>
       <button data-th="blanco"><i style="background:#fff"></i>Blanco</button>
-      <button data-th="rojo"><i style="background:#C60707"></i>Rojo</button>
+      <button data-th="gris"><i style="background:#ECECEC"></i>Gris</button>
     </div>
     <div class="hint" style="margin:14px 2px 8px">Modo</div>
     <div class="seg" id="modeSeg" style="margin:0"><button data-v="claro">Claro</button><button data-v="oscuro">Oscuro</button></div>
@@ -618,25 +671,25 @@ const CI = k => `<img class="cico" src="icons/${k}.png" alt="" draggable="false"
 const KEY = 'gastos.v1';
 const NATIVE = typeof window.Android !== 'undefined';
 const CATS = [
-  {id:'comida',     n:'Comida',      e:CI('comida'), c:'#FF4283'},
-  {id:'mercado',    n:'Mercado',     e:CI('mercado'), c:'#F4FF1E'},
-  {id:'transporte', n:'Transporte',  e:CI('transporte'), c:'#518DFF'},
-  {id:'hogar',      n:'Hogar',       e:CI('hogar'), c:'#FF7FAB'},
-  {id:'salud',      n:'Salud',       e:CI('salud'), c:'#2f9a24'},
-  {id:'compras',    n:'Compras',     e:CI('compras'), c:'#FF1EC7'},
-  {id:'ocio',       n:'Ocio',        e:CI('ocio'), c:'#C60707'},
-  {id:'subs',       n:'Suscripción', e:CI('subs'), c:'#1F6BED'},
-  {id:'educacion',  n:'Educación',   e:CI('educacion'), c:'#5196E8'},
-  {id:'mascotas',   n:'Mascotas',    e:CI('mascotas'), c:'#B9A2F0'},
-  {id:'personal',   n:'Personal',    e:IC('sparkle'), c:'#E76290'},
-  {id:'transfer',   n:'Transfer.',   e:CI('transfer'), c:'#8a8a8a'},
-  {id:'otros',      n:'Otros',       e:CI('otros'),  c:'#5a5a5a'},
+  {id:'comida',     n:'Comida',      e:CI('comida'), c:'#D7263D'},
+  {id:'mercado',    n:'Mercado',     e:CI('mercado'), c:'#0197F6'},
+  {id:'transporte', n:'Transporte',  e:CI('transporte'), c:'#141414'},
+  {id:'hogar',      n:'Hogar',       e:CI('hogar'), c:'#68C5DB'},
+  {id:'salud',      n:'Salud',       e:CI('salud'), c:'#448FA3'},
+  {id:'compras',    n:'Compras',     e:CI('compras'), c:'#B90000'},
+  {id:'ocio',       n:'Ocio',        e:CI('ocio'), c:'#02182B'},
+  {id:'subs',       n:'Suscripción', e:CI('subs'), c:'#7BA5D5'},
+  {id:'educacion',  n:'Educación',   e:CI('educacion'), c:'#55DDFD'},
+  {id:'mascotas',   n:'Mascotas',    e:CI('mascotas'), c:'#F28B96'},
+  {id:'personal',   n:'Personal',    e:IC('sparkle'), c:'#9AA5B1'},
+  {id:'transfer',   n:'Transfer.',   e:CI('transfer'), c:'#BDBDBD'},
+  {id:'otros',      n:'Otros',       e:CI('otros'),  c:'#6B6B6B'},
 ];
 const IN_CATS = [
-  {id:'ingreso',  n:'Salario',    e:IC('money'), c:'#F4FF1E'},
-  {id:'extra',    n:'Extra',      e:IC('coins'), c:'#FF7FAB'},
-  {id:'recibido', n:'Me pagaron', e:IC('users'), c:'#518DFF'},
-  {id:'reembolso',n:'Reembolso',  e:IC('undo'), c:'#E76290'},
+  {id:'ingreso',  n:'Salario',    e:IC('money'), c:'#0197F6'},
+  {id:'extra',    n:'Extra',      e:IC('coins'), c:'#68C5DB'},
+  {id:'recibido', n:'Me pagaron', e:IC('users'), c:'#448FA3'},
+  {id:'reembolso',n:'Reembolso',  e:IC('undo'), c:'#7BA5D5'},
 ];
 const RETIRO_CAT = {id:'retiro', n:'Retiro', e:IC('atm'), c:'#5a5a5a'};
 const PAGOTC_CAT = {id:'pagotc', n:'Pago tarjeta', e:IC('card'), c:'#5a5a5a'};
@@ -667,6 +720,9 @@ function load(){
     if(d && Array.isArray(d.tx)){
       const s = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), d);
       s.missions = Object.assign({pick:{}, res:{}, manual:{}}, s.missions);
+      const OLD = ['#1F6BED','#FF1EC7','#FF4283','#0759A2','#E76290','#C60707','#518DFF','#6E1221','#116B09','#F4FF1E','#8a8a8a'];
+      Object.values(s.cards||{}).forEach((c,i) => { if(!c.c || OLD.includes(c.c)) c.c = ['#0197F6','#D7263D','#02182B','#68C5DB','#B90000','#448FA3'][i%6]; });
+      if(s.theme==='rosa' || s.theme==='rojo') s.theme = 'marfil';
       s.tx.forEach(t => { if(!t.cur) t.cur = 'COP'; });   // datos de la versión anterior
       s.tx.forEach(t => { if(!t.pay) t.pay = t.method==='cash' ? 'cash' : (t.card || 'digital'); });
       return s;
@@ -706,14 +762,14 @@ async function refreshRate(force){
 }
 
 /* ================= Medios de pago ================= */
-const CASH = {id:'cash', name:'Efectivo', short:'efectivo', e:IC('money'), c:'#2f9a24'};
-const CARD_COLORS = ['#1F6BED','#FF1EC7','#FF4283','#0759A2','#E76290','#C60707','#518DFF','#6E1221','#116B09','#F4FF1E'];
+const CASH = {id:'cash', name:'Efectivo', short:'efectivo', e:IC('money'), c:'#141414'};
+const CARD_COLORS = ['#0197F6','#D7263D','#02182B','#68C5DB','#B90000','#448FA3','#7BA5D5','#141414','#55DDFD','#9AA5B1'];
 const BANKS = ['bancolombia','davivienda','daviplata','nequi','bbva','banco de bogota','av villas','occidente','banco popular','scotiabank','colpatria','itau','falabella','nubank','nu colombia','rappipay','lulo','movii','dale','caja social','serfinanza','pichincha','gnb'];
 const payOf = t => t.pay || (t.method==='cash' ? 'cash' : (t.card || 'digital'));
 const isCash = t => payOf(t)==='cash';
 const payTag = k => { const c = S.cards[k]; return c && c.last4 ? (c.kind==='cred'?'crédito ':c.kind==='deb'?'débito ':'')+'*'+c.last4 : payInfo(k).short; };
 const KIND_N = {cred:'Crédito', deb:'Débito', cuenta:'Cuenta'};
-const SPLIT = {id:'splitwise', name:'Lo pagó otro (Splitwise)', short:'splitwise', e:IC('users'), c:'#5ee3a1'};
+const SPLIT = {id:'splitwise', name:'Lo pagó otro (Splitwise)', short:'splitwise', e:IC('users'), c:'#55DDFD'};
 function payInfo(k){
   if(k==='cash') return CASH;
   if(k==='splitwise') return SPLIT;
@@ -931,7 +987,7 @@ function pushWidget(now, mOut, mIn){
     const d = addDays(dayStart(now), -i);
     days[`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`] = Math.round(spent(inRange(d, addDays(d,1))));
   }
-  const data = JSON.stringify({month:`${now.getFullYear()}-${pad(now.getMonth()+1)}`, monthName:MES[now.getMonth()], monthTotal:Math.round(mOut), income:Math.round(mIn), days, view:S.view, rate:S.rate, theme:S.theme||'rosa'});
+  const data = JSON.stringify({month:`${now.getFullYear()}-${pad(now.getMonth()+1)}`, monthName:MES[now.getMonth()], monthTotal:Math.round(mOut), income:Math.round(mIn), days, view:S.view, rate:S.rate, theme:(THEME_BG[S.theme]?S.theme:'marfil')+(S.mode==='oscuro'?'-oscuro':'')});
   if(data===lastWidget) return;
   lastWidget = data;
   try{ Android.updateWidget(data); }catch(e){}
@@ -966,7 +1022,7 @@ function budgetRows(now, mList){
   for(const [id, b] of Object.entries(S.budgets||{})){
     if(!(b>0)) continue;
     const sp = id==='total' ? spent(mList) : spent(mList.filter(t => t.cat===id));
-    rows.push({id, b, sp, pct: Math.round(sp/b*100), c: id==='total' ? {n:'Total del mes', e:IC('coins'), c:'#F4FF1E'} : catById(id)});
+    rows.push({id, b, sp, pct: Math.round(sp/b*100), c: id==='total' ? {n:'Total del mes', e:IC('coins'), c:'#141414'} : catById(id)});
   }
   return rows.sort((a,b) => (b.id==='total') - (a.id==='total') || b.pct - a.pct);
 }
@@ -1071,7 +1127,7 @@ const MISSIONS = {
     {id:'m_presupuestos', ic:'target', kind:'budgets', elig: () => Object.keys(S.budgets||{}).length > 0, t: () => 'Cumple todos tus presupuestos del mes'},
   ]},
 };
-const STICKERS = [['coffee','#FF7FAB','Café'],['star','#F4FF1E','Estrella'],['piggy','#FF7FAB','Alcancía'],['plant','#7ED07A','Planta'],['heart','#FF4283','Corazón'],['trophy','#F4FF1E','Trofeo'],['fire','#FF1EC7','Racha'],['gem','#518DFF','Joya']];
+const STICKERS = [['coffee','#F28B96','Café'],['star','#68C5DB','Estrella'],['piggy','#D7263D','Alcancía'],['plant','#7BA5D5','Planta'],['heart','#D7263D','Corazón'],['trophy','#0197F6','Trofeo'],['fire','#B90000','Racha'],['gem','#55DDFD','Joya']];
 const TIPS = [
   'Antes de comprar algo que no planeaste, espera 24 horas. Si al otro día lo sigues queriendo, ahí sí.',
   'Paga primero tu ahorro: apenas te llegue el sueldo, separa un porcentaje fijo.',
@@ -1357,7 +1413,7 @@ function renderBalance(){
   const mer = {};
   outs.forEach(t => { const k=(t.merchant||t.note||'').trim(); if(k) mer[k]=(mer[k]||0)+copOf(t); });
   const tm = Object.entries(mer).sort((x,y)=>y[1]-x[1]).slice(0,3);
-  const medal = ['#F4FF1E','#E3E3E3','#FF7FAB'];
+  const medal = ['#D7263D','#0197F6','#FFFFFF'];
   $('bTopCard').style.display = tm.length?'':'none';
   $('bTop').innerHTML = tm.map(([k,v],i) => { const n = outs.filter(t => (t.merchant||t.note||'').trim()===k).length;
     return `<div class="rank"><div class="pos d" style="background:${medal[i]}">${i+1}</div><div class="nm">${esc(k)}<small>${n} ${n===1?'vez':'veces'} · ${Math.round(v/tot*100)}% del total</small></div><b class="num">${money(v)}</b></div>`; }).join('');
@@ -1893,16 +1949,16 @@ $('cardDel').onclick = () => {
   delete S.cards[cardEdit.key]; save(); render(); closeCard();
 };
 
-const THEME_BG = {rosa:'#FFD3E2', blanco:'#FFFFFF', rojo:'#C60707'};
-const THEME_BG_DARK = {rosa:'#2A1220', blanco:'#121212', rojo:'#3A0707'};
+const THEME_BG = {marfil:'#FFF9F0', blanco:'#FFFFFF', gris:'#ECECEC'};
+const THEME_BG_DARK = {marfil:'#121212', blanco:'#121212', gris:'#02182B'};
 function applyTheme(){
-  const th = THEME_BG[S.theme] ? S.theme : 'rosa', dark = S.mode==='oscuro';
+  const th = THEME_BG[S.theme] ? S.theme : 'marfil', dark = S.mode==='oscuro';
   document.documentElement.dataset.theme = th;
   document.documentElement.dataset.mode = dark ? 'oscuro' : 'claro';
   document.body.style.zoom = {S:.9, M:1, L:1.12}[S.font||'M'];
   const bg = (dark ? THEME_BG_DARK : THEME_BG)[th];
   document.querySelector('meta[name=theme-color]').content = bg;
-  try{ if(NATIVE && Android.setTheme) Android.setTheme(bg, !dark && th!=='rojo'); }catch(e){}
+  try{ if(NATIVE && Android.setTheme) Android.setTheme(bg, !dark); }catch(e){}
   document.querySelectorAll('#themeSel button').forEach(b => b.classList.toggle('on', b.dataset.th===th));
   segSet('modeSeg', dark ? 'oscuro' : 'claro'); segSet('fontSeg', S.font||'M');
 }

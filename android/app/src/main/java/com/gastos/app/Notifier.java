@@ -43,7 +43,7 @@ final class Notifier {
             PendingIntent pi = PendingIntent.getActivity(ctx, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Notification nt = new Notification.Builder(ctx, CHANNEL)
                     .setSmallIcon(R.drawable.ic_stat)
-                    .setColor(0xFF1F6BED)
+                    .setColor(0xFFD7263D)
                     .setContentTitle(n.optString("title"))
                     .setContentText(n.optString("text"))
                     .setStyle(new Notification.BigTextStyle().bigText(n.optString("text")))

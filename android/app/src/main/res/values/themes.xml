@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#FFD3E2</color>
-    <color name="flossy">#FF7FAB</color>
+    <color name="bg">#FFF9F0</color>
+    <color name="flossy">#0197F6</color>
     <color name="berry">#1F6BED</color>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>

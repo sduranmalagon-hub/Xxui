@@ -71,9 +71,9 @@ public class MainActivity extends Activity {
                 .build();
 
         web = new WebView(this);
-        web.setBackgroundColor(0xFFFFD3E2);
-        getWindow().getDecorView().setBackgroundColor(0xFFFFD3E2);
-        setBars(0xFFFFD3E2, true);
+        web.setBackgroundColor(0xFFFFF9F0);
+        getWindow().getDecorView().setBackgroundColor(0xFFFFF9F0);
+        setBars(0xFFFFF9F0, true);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);

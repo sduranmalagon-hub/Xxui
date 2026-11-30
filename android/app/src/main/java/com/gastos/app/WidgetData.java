@@ -23,7 +23,7 @@ import java.util.Locale;
 /** Guarda el resumen que manda la app y dibuja los widgets. */
 final class WidgetData {
     private static final String PREFS = "widget";
-    private static final int INK = 0xFF141414, MELLOW = 0xFFF4FF1E, BERRY = 0xFF1F6BED, EMPTY = 0xFFD9D0D4;
+    private static final int INK = 0xFF141414, MELLOW = 0xFFD7263D, BERRY = 0xFF141414, EMPTY = 0xFFD9D9D9;
     private static final String[] MES = {"enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"};
     private static final String DIAS = "LMXJVSD";
 
@@ -68,9 +68,10 @@ final class WidgetData {
         boolean fresh = month.equals(d.optString("month"));
         double monthTotal = fresh ? d.optDouble("monthTotal", 0) : 0;
         double todayTotal = days != null ? days.optDouble(today.toString(), 0) : 0;
-        String theme = d.optString("theme", "rosa");
-        int bg = "rojo".equals(theme) ? R.drawable.wg_bg_rojo : "blanco".equals(theme) ? R.drawable.wg_bg_blanco : R.drawable.wg_bg_rosa;
-        int fg = "rojo".equals(theme) ? 0xFFFFFFFF : INK;
+        String theme = d.optString("theme", "marfil");
+        boolean dark = theme.endsWith("-oscuro");
+        int bg = dark ? R.drawable.wg_bg_oscuro : theme.startsWith("blanco") ? R.drawable.wg_bg_blanco : theme.startsWith("gris") ? R.drawable.wg_bg_gris : R.drawable.wg_bg_marfil;
+        int fg = dark ? 0xFFFFFFFF : INK;
 
         RemoteViews v = new RemoteViews(ctx.getPackageName(), large ? R.layout.widget_large : R.layout.widget_small);
         v.setInt(R.id.wg_root, "setBackgroundResource", bg);
@@ -133,7 +134,7 @@ final class WidgetData {
             } else {
                 float bh = (float) Math.max(6 * dp, (bottom - top) * vals[i] / max);
                 RectF r = new RectF(x + dp, bottom - bh, x + bw - dp, bottom);
-                fill.setColor(isToday ? MELLOW : BERRY);
+                fill.setColor(isToday ? MELLOW : (fg == INK ? BERRY : 0xFFFFFFFF));
                 c.drawRoundRect(r, 5 * dp, 5 * dp, fill);
                 c.drawRoundRect(r, 5 * dp, 5 * dp, stroke);
             }
