@@ -1,14 +1,17 @@
 # Gastos
 
-App web (PWA) minimalista para registrar gastos desde el celular.
+App minimalista para registrar gastos e ingresos desde el celular, en pesos y dólares.
 
-- **+** registra un gasto en efectivo en segundos (monto → categoría → guardar).
-- **SMS** lee los mensajes del banco (Bancolombia, Davivienda, Nequi, etc.): detecta monto, comercio, fecha y categoría.
-- Automático: la app acepta `?sms=<texto del mensaje>`. Con una automatización de Atajos (iPhone) o MacroDroid (Android) cada SMS del banco se registra solo. Los pasos están en ⚙️ Ajustes dentro de la app.
-- **Balance** semanal y mensual: total, comparación con el periodo anterior, gasto por día, por categoría, efectivo vs digital y comercios principales. Los lunes y los primeros días del mes aparece el cierre del periodo anterior.
-- Aprende: si cambias la categoría de un comercio, la recuerda para la próxima vez.
-- Los datos se guardan solo en el celular (exportar/importar JSON y CSV en Ajustes).
+- **+ (amarillo)**: gasto en segundos. Toca `COP` para cambiar a dólares; se guarda con la tasa del día.
+- **Ingreso (verde)**: salario, pagos recibidos, reembolsos.
+- **Mensajes del banco**: en la app Android se leen solos (compras, pagos, transferencias, retiros y abonos; ignora códigos y promociones). En el navegador se pueden pegar.
+- **Balance** semanal y mensual: gastos, ingresos, neto, por día, por categoría, efectivo vs digital, en dólares y comercios principales. Los lunes y los primeros días del mes aparece el cierre del período anterior.
+- El chip `COP $3.951` de arriba cambia los totales entre pesos y dólares. La tasa se actualiza sola (o se fija a mano en Ajustes).
+- Los datos se guardan solo en el celular (exportar/importar y CSV en Ajustes).
 
-## Publicarla
+## App Android
 
-Necesita HTTPS para instalarse. Con GitHub Pages: Settings → Pages → Deploy from branch → elige la rama y `/ (root)`. Queda en `https://<usuario>.github.io/<repo>/gastos/`. Ábrela en el celular → *Añadir a pantalla de inicio*.
+GitHub Actions compila `android/` (un WebView que carga esta carpeta) y publica **Gastos.apk** en
+https://github.com/sduranmalagon-hub/xxui/releases/tag/gastos-app
+
+Opcional: para fijar la clave de firma para siempre, agrega los secretos `KEYSTORE_BASE64` y `KEYSTORE_PASSWORD` en el repositorio. Sin ellos se usa una clave guardada en la caché privada de Actions.

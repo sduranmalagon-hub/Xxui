@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sc_gasto">Gasto</string>
+    <string name="sc_gasto_long">Nuevo gasto</string>
+    <string name="sc_ingreso">Ingreso</string>
+    <string name="sc_ingreso_long">Nuevo ingreso</string>
+    <string name="sc_balance">Balance</string>
+</resources>

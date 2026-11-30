@@ -1,0 +1,76 @@
+name: Gastos APK
+
+on:
+  push:
+    paths:
+      - 'gastos/**'
+      - 'android/**'
+      - '.github/workflows/gastos-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      # La clave de firma debe ser siempre la misma para que las actualizaciones
+      # se instalen encima sin borrar datos. Si existen los secretos KEYSTORE_BASE64 y
+      # KEYSTORE_PASSWORD se usan; si no, se genera una clave y se guarda en la caché
+      # privada de GitHub Actions (nunca en el repositorio).
+      - name: Clave de firma (caché)
+        uses: actions/cache@v4
+        with:
+          path: ~/.gastos-signing
+          key: gastos-signing-v1
+
+      - name: Preparar clave de firma
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p ~/.gastos-signing
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > ~/.gastos-signing/gastos.jks
+            echo "KEYSTORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
+          else
+            if [ ! -f ~/.gastos-signing/gastos.jks ]; then
+              openssl rand -base64 24 > ~/.gastos-signing/pass
+              keytool -genkeypair -keystore ~/.gastos-signing/gastos.jks -alias gastos -keyalg RSA -keysize 2048 \
+                -validity 10000 -storepass "$(cat ~/.gastos-signing/pass)" -keypass "$(cat ~/.gastos-signing/pass)" -dname "CN=Gastos"
+            fi
+            echo "::add-mask::$(cat ~/.gastos-signing/pass)"
+            echo "KEYSTORE_PASSWORD=$(cat ~/.gastos-signing/pass)" >> "$GITHUB_ENV"
+          fi
+          echo "KEYSTORE_FILE=$HOME/.gastos-signing/gastos.jks" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=gastos" >> "$GITHUB_ENV"
+
+      - name: Compilar APK
+        run: |
+          gradle -p android assembleRelease --no-daemon --stacktrace
+          cp android/app/build/outputs/apk/release/app-release.apk Gastos.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gastos-apk
+          path: Gastos.apk
+
+      - name: Publicar descarga
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete gastos-app --yes --cleanup-tag || true
+          gh release create gastos-app Gastos.apk --target "$GITHUB_SHA" --title "Gastos para Android" \
+            --notes "Descarga **Gastos.apk** desde el celular e instálala. Las versiones nuevas se instalan encima sin perder datos."
