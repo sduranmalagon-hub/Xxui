@@ -69,7 +69,9 @@ public class MainActivity extends Activity {
                 .build();
 
         web = new WebView(this);
-        web.setBackgroundColor(0xFF0A0A0A);
+        web.setBackgroundColor(0xFFFFD3E2);
+        getWindow().getDecorView().setBackgroundColor(0xFFFFD3E2);
+        setBars(0xFFFFD3E2, true);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -191,6 +193,19 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Colorea el área de barras del sistema igual que el fondo de la app. */
+    @SuppressWarnings("deprecation")
+    private void setBars(int color, boolean lightIcons) {
+        getWindow().getDecorView().setBackgroundColor(color);
+        getWindow().setStatusBarColor(color);
+        getWindow().setNavigationBarColor(color);
+        if (Build.VERSION.SDK_INT >= 30 && getWindow().getInsetsController() != null) {
+            int f = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            getWindow().getInsetsController().setSystemBarsAppearance(lightIcons ? f : 0, f);
+        }
+    }
+
     private boolean hasSms() {
         return checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED;
     }
@@ -263,6 +278,18 @@ public class MainActivity extends Activity {
                 }
                 js("window.__httpCb&&__httpCb(" + JSONObject.quote(id) + "," + JSONObject.quote(o.toString()) + ")");
             }).start();
+        }
+
+        /** Cambia el color de fondo detrás de la barra de estado (tema rosa / blanco / rojo). */
+        @JavascriptInterface
+        public void setTheme(final String hex, final boolean light) {
+            runOnUiThread(() -> {
+                try {
+                    int c = android.graphics.Color.parseColor(hex);
+                    web.setBackgroundColor(c);
+                    setBars(c, light);
+                } catch (Exception ignored) {}
+            });
         }
 
         /** Guarda un archivo en Descargas. */
