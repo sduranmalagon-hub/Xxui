@@ -621,10 +621,10 @@ function parseNumber(raw){
 }
 
 // Solo mensajes que confirman un movimiento hecho:
-//  "Bancolombia: Compraste $50.900,00 en NETFLIX con tu T.Deb *9077, el 30/11/2026 a las 07:15"
-//  "Bancolombia: Compraste COP23.500,00 en PARAMOUNT+, el ... asociada a T.Cred *4610"
-//  "Bancolombia: Pagaste $534,200.00 a COMPENSAR OI desde tu producto 2849 el 04/11/2026 08:45:13"
-//  "Bancolombia: STEFANNY, recibiste una transferencia de ... por $45,000.00 en tu cuenta *2849"
+//  "Bancolombia: Compraste $12.000,00 en TIENDA con tu T.Deb *1111, el 01/01/2026 a las 10:00"
+//  "Bancolombia: Compraste COP12.000,00 en TIENDA, el ... asociada a T.Cred *2222"
+//  "Bancolombia: Pagaste $100,000.00 a EMPRESA desde tu producto 3333 el 01/01/2026 10:00:00"
+//  "Bancolombia: NOMBRE, recibiste una transferencia de ... por $50,000.00 en tu cuenta *3333"
 const TX_START = /^(?:bancolombia(?: le informa)?\s*:?\s*)?(?:[a-z]+(?: [a-z]+){0,3}\s*,\s*)?(compraste|pagaste|transferiste|enviaste|retiraste|recibiste)\b/;
 const NOT_TX = /codigo|clave|otp|contrasena|token|promo|oferta|descuento|preaprobad|felicitaciones|sorteo|inscrib|recuerda|recordamos|record[ao]torio|vence|vencimiento|pago minimo|pago total|\bdebes\b|adeud|\bmora\b|\bcobr(?:o|os|amos|aremos|ado|ada|ar|aron)\b|cuota de manejo|programad|pendiente|rechazad|declinad|no exitos|no fue|fallid|intento|bloque|te invitamos|aprovecha/;
 const normSender = f => { const d = String(f||'').replace(/\D/g,''); return d || String(f||'').trim().toLowerCase(); };
