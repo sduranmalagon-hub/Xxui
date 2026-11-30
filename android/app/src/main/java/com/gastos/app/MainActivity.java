@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE = 2;
 
     private WebView web;
+    private android.widget.FrameLayout root;
     private ValueCallback<Uri[]> fileCallback;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private static java.lang.ref.WeakReference<MainActivity> active = new java.lang.ref.WeakReference<>(null);
@@ -114,13 +115,21 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Android");
 
         // Respeta barra de estado, barra de navegación y teclado (Android 15 dibuja de borde a borde)
-        web.setOnApplyWindowInsetsListener((v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
+        // Contenedor que deja libre la barra de estado, la cámara (recorte de pantalla),
+        // la barra de navegación y el teclado. Android 15 dibuja de borde a borde.
+        root = new android.widget.FrameLayout(this);
+        root.setBackgroundColor(0xFFFFF9F0);
+        root.addView(web, new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsets.Type.systemBars()
+                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return WindowInsets.CONSUMED;
         });
 
-        setContentView(web);
+        setContentView(root);
+        root.requestApplyInsets();
         web.loadUrl(BASE + queryFrom(getIntent()));
         Notifier.channel(this);
         DailyReceiver.schedule(this);
@@ -197,6 +206,7 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     private void setBars(int color, boolean lightIcons) {
         getWindow().getDecorView().setBackgroundColor(color);
+        if (root != null) root.setBackgroundColor(color);
         getWindow().setStatusBarColor(color);
         getWindow().setNavigationBarColor(color);
         if (Build.VERSION.SDK_INT >= 30 && getWindow().getInsetsController() != null) {
