@@ -12,6 +12,8 @@ App minimalista para registrar gastos e ingresos desde el celular, en pesos y d�
 - **Filtros** en la lista: todo, efectivo, tarjetas, cada tarjeta, ingresos, compartidos, o una categoría (tocando la leyenda).
 - **Presupuestos** por categoría y total del mes, con aviso al 80 % y al pasarse.
 - **Sin abrir la app** (Android): cada SMS del banco se registra al llegar y avisa con una notificación; los lunes y el día 1 llega el cierre de la semana y del mes.
+- **Misiones** diaria, semanal y mensual (transporte, comida, café en casa, ahorro, mercado, plan $0, ahorro del 10 %, +5 % de ingresos, sin crédito); cada misión lograda da una estampita, y con 3, 6 y 10 se desbloquean Billete, Tarjetín y Osito gomita. Tips diarios.
+- **Interfaz**: fondo rosa/blanco/rojo, modo claro u oscuro y tamaño de letra.
 - Los datos se guardan solo en el celular (exportar/importar y CSV en Ajustes).
 
 ## App Android
