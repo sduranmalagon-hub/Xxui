@@ -309,6 +309,34 @@ public class MainActivity extends Activity {
             WidgetData.save(MainActivity.this, json);
         }
 
+        /** Copia de seguridad: crea o reemplaza Descargas/Gastos/gastos-respaldo.json. */
+        @JavascriptInterface
+        public String saveBackup(String json) {
+            try {
+                ContentResolver cr = getContentResolver();
+                Uri coll = MediaStore.Downloads.EXTERNAL_CONTENT_URI, target = null;
+                try (Cursor c = cr.query(coll, new String[]{MediaStore.Downloads._ID},
+                        MediaStore.Downloads.DISPLAY_NAME + "=? AND " + MediaStore.Downloads.RELATIVE_PATH + " LIKE ?",
+                        new String[]{"gastos-respaldo.json", Environment.DIRECTORY_DOWNLOADS + "/Gastos%"}, null)) {
+                    if (c != null && c.moveToFirst()) target = android.content.ContentUris.withAppendedId(coll, c.getLong(0));
+                }
+                if (target == null) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.Downloads.DISPLAY_NAME, "gastos-respaldo.json");
+                    v.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                    v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Gastos");
+                    target = cr.insert(coll, v);
+                }
+                if (target == null) return "No se pudo crear la copia";
+                try (OutputStream os = cr.openOutputStream(target, "wt")) {
+                    os.write(json.getBytes(StandardCharsets.UTF_8));
+                }
+                return "ok";
+            } catch (Exception e) {
+                return "No se pudo guardar la copia";
+            }
+        }
+
         /** Guarda un archivo en Descargas. */
         @JavascriptInterface
         public String saveFile(String name, String content, String mime) {

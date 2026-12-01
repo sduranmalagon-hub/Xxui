@@ -14,6 +14,8 @@ App minimalista para registrar gastos e ingresos desde el celular, en pesos y d�
 - **Sin abrir la app** (Android): cada SMS del banco se registra al llegar y avisa con una notificación; los lunes y el día 1 llega el cierre de la semana y del mes.
 - **Misiones** diaria, semanal y mensual (transporte, comida, café en casa, ahorro, mercado, plan $0, ahorro del 10 %, +5 % de ingresos, sin crédito); cada misión lograda da una estampita, y con 3, 6 y 10 se desbloquean Billete, Tarjetín y Osito gomita. Tips diarios.
 - **Interfaz**: fondo rosa/blanco/rojo, modo claro u oscuro y tamaño de letra.
+- **Ahorro**: tercer tipo al registrar (Guardé / Saqué) con metas de ahorro (monto, fecha y cuánto guardar por mes o semana). No cuenta como gasto. Los SMS de bolsillos, colchón o CDT se marcan como ahorro.
+- **Copia automática** cada 3 días en Descargas/Gastos/gastos-respaldo.json (se restaura con Importar).
 - Los datos se guardan solo en el celular (exportar/importar y CSV en Ajustes).
 
 ## App Android
