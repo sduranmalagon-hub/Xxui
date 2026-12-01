@@ -16,6 +16,7 @@ App minimalista para registrar gastos e ingresos desde el celular, en pesos y d�
 - **Interfaz**: fondo rosa/blanco/rojo, modo claro u oscuro y tamaño de letra.
 - **Ahorro**: tercer tipo al registrar (Guardé / Saqué) con metas de ahorro (monto, fecha y cuánto guardar por mes o semana). No cuenta como gasto. Los SMS de bolsillos, colchón o CDT se marcan como ahorro.
 - **Gastos fijos**: la app busca en los SMS de los últimos 6 meses los pagos que se repiten cada mes (monto y fecha parecidos) y los propone; los marca como pagados cuando llega el cobro, avisa el día antes y calcula lo libre tras fijos.
+- **Deudas**: tarjetas de crédito (el saldo sube con cada compra y baja con cada abono) y préstamos (cuota, día, interés y fecha estimada para terminar). Los abonos no son gasto; los SMS de pago a la tarjeta se registran solos como abono.
 - **Copia automática** cada 3 días en Descargas/Gastos/gastos-respaldo.json (se restaura con Importar).
 - Los datos se guardan solo en el celular (exportar/importar y CSV en Ajustes).
 
