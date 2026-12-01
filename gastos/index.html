@@ -481,6 +481,25 @@ body{padding-top:calc(var(--safe-t) + 26px);padding-bottom:calc(var(--safe-b) + 
 .skip{border-top:2px dotted #d9d0d4;padding:8px 0}.skip small{color:var(--muted);font-weight:700;font-size:11px}
 .skip p{font-size:12px;margin:4px 0 6px;word-break:break-word}.skip .btn2{margin:0;padding:8px}
 .amount input.inamt{color:var(--dodger)}
+/* ===== gastos fijos ===== */
+.fixedcard h3{display:flex;justify-content:space-between;align-items:center}
+.fxt{height:10px;border-radius:6px;background:var(--field);border:2px solid var(--ink);overflow:hidden}.fxt .fill{height:100%;background:var(--fg)}
+.fx-sum{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--muted);margin:5px 0 4px}
+.fx-row{display:flex;align-items:center;gap:10px;width:100%;padding:8px 0;border-top:2px dotted #d9d0d4;text-align:left}
+.fx-row .em{width:36px;height:36px;border-radius:11px;border:2px solid var(--ink);display:grid;place-items:center;background:#fff;flex:none}
+.fx-row .em .cico{width:28px;height:28px}
+.fx-row .nm{flex:1;min-width:0;font-weight:750;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-row .nm small{display:block;font-weight:600;color:var(--muted);font-size:12px}
+.fx-row b{font-weight:850;white-space:nowrap}
+.fx-row .st{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}.fx-row .st.ok{color:var(--dodger)}.fx-row .st.late{color:var(--crimson)}
+.fx-item.on .fx-row{background:var(--field);border-radius:10px;padding:8px}
+.fx-empty{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fx-empty b{display:block;font-size:15px}.fx-empty span{font-size:12px;color:var(--muted)}.fx-empty .btn2{width:auto;margin:0;padding:10px 14px}
+.fx-sug{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:2px dotted #d9d0d4;flex-wrap:wrap}
+.fx-sug .em{width:36px;height:36px;border-radius:11px;border:2px solid var(--ink);display:grid;place-items:center;background:#fff;flex:none}.fx-sug .em .cico{width:28px;height:28px}
+.fx-sug .nm{flex:1;min-width:150px;font-weight:750;font-size:14px}.fx-sug .nm small{display:block;font-weight:600;color:var(--muted);font-size:12px}
+.fx-sug .btns{display:flex;gap:6px;width:100%}.fx-sug .btn2{margin:0;padding:8px}.fx-sug .btn2.ghost{color:var(--muted)}
+#fxFound h3{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;margin:6px 0 4px}
 </style>
 </head>
 <body>
@@ -504,7 +523,7 @@ body{padding-top:calc(var(--safe-t) + 26px);padding-bottom:calc(var(--safe-b) + 
       <div class="eq" id="heroEq"></div>
       <div class="row">
         <div>Esta semana<b class="num" id="weekTotal"></b></div>
-        <div style="text-align:right">Disponible del mes<b class="num" id="netTotal"></b></div>
+        <div style="text-align:right"><span id="netLbl">Disponible del mes</span><b class="num" id="netTotal"></b></div>
       </div>
     </div>
     <div class="card savecard" id="saveCard"></div>
@@ -516,6 +535,7 @@ body{padding-top:calc(var(--safe-t) + 26px);padding-bottom:calc(var(--safe-b) + 
     <div class="legend" id="legend"></div>
     <div class="paysplit" id="paySplit"></div>
     <div id="bannerSlot"></div>
+    <div class="card fixedcard" id="fixedCard"></div>
     <div class="card budgets" id="budgets" style="display:none"></div>
     <div class="pays filters" id="filters"></div>
     <div class="ftotal" id="ftotal"></div>
@@ -590,6 +610,7 @@ body{padding-top:calc(var(--safe-t) + 26px);padding-bottom:calc(var(--safe-b) + 
     </div>
   </div>
   <div class="card" id="cardsCard"></div>
+  <div class="card"><h3>Gastos fijos</h3><p class="hint" style="margin-top:0">Arriendo, servicios, suscripciones. Puedo buscarlos en tus mensajes de los últimos 6 meses.</p><button class="btn2" id="fxFromCfg" style="background:var(--surface);margin:0">Ver y editar gastos fijos</button></div>
   <div class="card" id="budCard"></div>
   <div class="card" id="smsCard"></div>
   <div class="card" id="swCard"></div>
@@ -677,6 +698,25 @@ body{padding-top:calc(var(--safe-t) + 26px);padding-bottom:calc(var(--safe-b) + 
   <button class="btn2" id="pasteBtn" style="margin:0 0 12px">Pegar del portapapeles</button>
   <div id="smsResults"></div>
   <button class="primary d" id="smsSave" disabled>AGREGAR</button>
+</div></div>
+
+<!-- GASTOS FIJOS -->
+<div class="sheet" id="fixedSheet"><div class="sheet-inner">
+  <div class="grab"></div>
+  <h2 class="d">Gastos fijos</h2>
+  <div id="fxList"></div>
+  <button class="primary d" id="fxScan">BUSCAR EN MIS MENSAJES</button>
+  <p class="hint">Reviso tus SMS del banco y tus movimientos de los últimos 6 meses para encontrar pagos que se repiten cada mes con monto y fecha parecidos. Todo se hace en tu celular.</p>
+  <div id="fxFound"></div>
+  <div class="card goalform">
+    <h3 id="fxFormTitle">Agregar a mano</h3>
+    <input class="field" id="fxName" placeholder="Nombre (ej. Arriendo, Internet)" autocomplete="off">
+    <div class="row2"><button class="cur-btn" id="fxCur" style="flex:none">COP</button><input class="field" id="fxAmt" inputmode="decimal" placeholder="Monto" style="margin:0;flex:2"><input class="field" id="fxDay" inputmode="numeric" placeholder="Día (1-31)" style="margin:0;flex:1.2"></div>
+    <div class="hint" style="margin:10px 2px 6px">Categoría</div><div class="pays" id="fxCats"></div>
+    <div class="hint" style="margin:0 2px 6px">¿Con qué lo pagas?</div><div class="pays" id="fxPays"></div>
+    <button class="primary d" id="fxSave">GUARDAR</button>
+    <button class="btn2 danger" id="fxDel" style="display:none">Quitar gasto fijo</button>
+  </div>
 </div></div>
 
 <!-- METAS DE AHORRO -->
@@ -806,7 +846,7 @@ const KEYWORDS = {
   comida: ['rappi','ifood','didi food','domicil','restaur','cafe','coffee','juan valdez','tostao','starbucks','pizza','burger','hamburg','mcdonald','kfc','frisby','crepes','el corral','subway','sushi','panader','pasteler','helad','food','comida','asader','pollo','wok','dominos','papa john','carne','parrilla','grill','bbq','bistro','taco','arepa','empanada','bar ','cerveceria','licor'],
   mercado: ['exito','carulla','d1','ara','jumbo','olimpica','supermerc','mercado','makro','pricesmart','alkosto','surtimax','justo y bueno','isimo','tienda','fruver','walmart','oxxo','comisariato','supermaxi','tuti','aki','mi comisariato','santa maria','dollarstore','panaderia','panificadora'],
   transporte: ['uber','didi','cabify','indriver','taxi','gasolin','terpel','primax','texaco','esso','mobil','biomax','peaje','transmilenio','tullave','sitp','parquead','parking','avianca','latam','wingo','flypass','metro de'],
-  hogar: ['epm','enel','codensa','vanti','gas natural','acueducto','energia','claro','movistar','tigo','etb','wom','arriendo','alquiler','administracion','homecenter','easy','sodimac'],
+  hogar: ['epm','enel','codensa','vanti','gas natural','acueducto','energia','claro','movistar','tigo','etb','wom','arriendo','arrend','alquiler','administracion','inmobiliari','conjunto','propiedad horizontal','copropiedad','homecenter','easy','sodimac'],
   salud: ['drogueria','farmac','cruz verde','farmatodo','locatel','clinic','hospital','eps','sura','colsanitas','compensar','medic','odont','laborator','optica'],
   compras: ['amazon','mercado libre','mercadolibre','falabella','zara','h&m','adidas','nike','arturo calle','koaj','totto','ktronix','apple store','shein','temu','aliexpress','miniso','flamingo','dollarcity','ebay','best buy'],
   ocio: ['cine','cinemark','cinepolis','procinal','bar','pub','discotec','teatro','concierto','tuboleta','eticket','ticketmaster','steam','playstation','xbox','nintendo','museo'],
@@ -816,7 +856,7 @@ const KEYWORDS = {
   personal: ['peluquer','barber','spa','salon','cosmet','perfum','sephora','natura','yanbal'],
 };
 
-const DEFAULTS = {tx:[], rules:{}, hashes:[], dismissed:{}, rate:4000, rateTs:0, rateManual:false, view:'COP', smsSince:0, ignored:[], cards:{}, goals:{general:{name:'Ahorro general', target:0}}, skipped:[], budgets:{}, budgetAlerted:{}, notified:{}, missions:{pick:{}, res:{}, manual:{}}, char:'moneda', mode:'claro', font:'M', senders:['85540','85784'], v:0};
+const DEFAULTS = {tx:[], rules:{}, hashes:[], dismissed:{}, rate:4000, rateTs:0, rateManual:false, view:'COP', smsSince:0, ignored:[], cards:{}, fixed:{}, fixedNo:[], goals:{general:{name:'Ahorro general', target:0}}, skipped:[], budgets:{}, budgetAlerted:{}, notified:{}, missions:{pick:{}, res:{}, manual:{}}, char:'moneda', mode:'claro', font:'M', senders:['85540','85784'], v:0};
 let S = load();
 function load(){
   try{
@@ -1035,9 +1075,11 @@ function render(){
   $('mascot').innerHTML = MASCOT(mIn && mOut > mIn ? 'sad' : '');
   pushWidget(now, mOut, mIn);
   $('todayTotal').textContent = money(spent(inRange(dayStart(now), addDays(dayStart(now),1))));
-  const mSave = savedNet(mList), free = mIn - mOut - mSave;
+  const mSave = savedNet(mList), pend = fixedPending(now), free = mIn - mOut - mSave - pend;
   $('netTotal').textContent = (free<0?'−':'') + money(Math.abs(free));
+  $('netLbl').textContent = pend ? 'Libre tras fijos' : 'Disponible del mes';
   renderSaveCard(mSave);
+  renderFixedCard(now);
   $('incTotal').textContent = money(mIn);
   $('weekTotal').textContent = money(spent(inRange(weekStart(now), addDays(weekStart(now),7))));
 
@@ -1424,6 +1466,7 @@ $('mChars').onclick = e => { const b = e.target.closest('[data-char]'); if(!b) r
 /* ---- Resúmenes de cierre (semana y mes) ---- */
 function summaries(){
   const now = new Date(), out = [];
+  out.push(...fixedNotes());
   const dk = 'md'+ymd(now);
   if(!S.notified[dk]){
     S.notified[dk] = 1;
@@ -1464,6 +1507,155 @@ function renderSaveCard(mSave){
     `<div class="row2" style="margin-top:10px"><button class="btn2" id="saveAdd" style="margin:0">Guardar plata</button><button class="btn2" id="goalsOpen" style="margin:0">Metas</button></div>`;
   $('saveAdd').onclick = () => openAdd(null, {type:'save'});
   $('goalsOpen').onclick = () => openGoals();
+}
+
+/* ---- Gastos fijos ----
+   S.fixed = {id: {name, key, amt, cur, day, cat, pay}}
+   Un fijo se da por pagado en el mes si llega un gasto del mismo comercio (o de la misma
+   categoría y un monto parecido) en ese mes. */
+const mkey = m => strip(m||'').replace(/[^a-z ]/g,' ').split(/\s+/).filter(w => w.length>2 && !['las','los','del','por','con','sas','ltda'].includes(w)).slice(0,2).join(' ');
+const txKey = t => mkey(t.merchant||t.note) || `${t.cat}|${Math.round(copOf(t)/5000)}`;
+const fixedList = () => Object.entries(S.fixed||{}).map(([id,f]) => ({id, ...f})).sort((a,b) => a.day-b.day);
+function fixedStatus(f, ref=new Date()){
+  const a = monthStart(ref), b = addMonths(a,1), l = inRange(a,b).filter(isSpend);
+  const expected = f.cur==='USD' ? f.amt*S.rate : f.amt;
+  const paid = l.find(t => (f.key && txKey(t)===f.key) || (t.cat===f.cat && Math.abs(copOf(t)-expected) <= expected*0.15 && (!f.key || !mkey(t.merchant||t.note))) || t.fixed===f.id);
+  const dim = new Date(ref.getFullYear(), ref.getMonth()+1, 0).getDate(), day = Math.min(f.day, dim);
+  const due = new Date(ref.getFullYear(), ref.getMonth(), day), left = Math.round((+due - +dayStart(ref))/864e5);
+  return {paid, due, left, expected, amt: paid ? copOf(paid) : expected};
+}
+function fixedPending(ref=new Date()){ return fixedList().map(f => ({f, s: fixedStatus(f, ref)})).filter(x => !x.s.paid).reduce((s,x)=>s+x.s.expected, 0); }
+function renderFixedCard(now){
+  const fl = fixedList();
+  if(!fl.length){ $('fixedCard').innerHTML = `<div class="fx-empty"><div><b>Gastos fijos</b><span>Arriendo, servicios, suscripciones…</span></div><button class="btn2" id="fxOpen">Configurar</button></div>`; $('fxOpen').onclick = openFixed; return; }
+  const rows = fl.map(f => ({f, s: fixedStatus(f, now)})), paidN = rows.filter(r => r.s.paid).length;
+  const total = rows.reduce((s,r)=>s+r.s.amt,0), pend = rows.filter(r => !r.s.paid).reduce((s,r)=>s+r.s.expected,0);
+  const next = rows.filter(r => !r.s.paid).sort((a,b) => a.s.left-b.s.left).slice(0,3);
+  $('fixedCard').innerHTML = `<h3>Gastos fijos de ${MES[now.getMonth()]} <span class="muted">${paidN} de ${rows.length} pagados</span></h3>
+    <div class="track fxt"><div class="fill" style="width:${total ? (total-pend)/total*100 : 0}%"></div></div>
+    <div class="fx-sum"><span>Pagado ${money(total-pend)}</span><span>Falta ${money(pend)}</span></div>
+    ${next.map(({f,s}) => `<button class="fx-row" data-fx="${f.id}"><span class="em">${catById(f.cat).e}</span><span class="nm">${esc(f.name)}<small>${s.left<0 ? `<b class="up">vencido hace ${-s.left} día${s.left<-1?'s':''}</b>` : s.left===0 ? '<b class="up">vence hoy</b>' : s.left===1 ? 'vence mañana' : `${s.due.getDate()} ${MES[s.due.getMonth()].slice(0,3)} · en ${s.left} días`}</small></span><b class="num">${money(s.expected)}</b></button>`).join('')}
+    ${!next.length ? '<p class="hint" style="margin:8px 0 0">✓ Todos los fijos de este mes están pagados.</p>' : ''}
+    <button class="linkbtn" id="fxAll">Ver todos y editar →</button>`;
+  $('fxAll').onclick = openFixed;
+  $('fixedCard').querySelectorAll('[data-fx]').forEach(b => b.onclick = () => openFixed(b.dataset.fx));
+}
+
+/* Detección: pagos que se repiten cada mes con monto y fecha parecidos */
+function detectRecurring(){
+  const since = +addMonths(monthStart(new Date()), -6);
+  const items = S.tx.filter(t => t.ts >= since && isSpend(t)).map(t => ({key: txKey(t), name: t.merchant||t.note||catById(t.cat).n, amt: copOf(t), cur: t.cur, raw: t.amt, ts: t.ts, cat: t.cat, pay: payOf(t)}));
+  // SMS de los últimos 6 meses que aún no están en la app (solo se leen, no se agregan)
+  if(smsAllowed()){
+    try{
+      const known = new Set(S.tx.map(t => t.raw && hash(t.raw)).filter(Boolean));
+      for(const m of JSON.parse(Android.readSms(String(since)))){
+        if(known.has(hash(m.body)) || !isBankMsg(m.body, m.from)) continue;
+        const p = parseSMS(m.body, m.date); if(!p || p.type!=='out' || NOT_SPEND.includes(p.cat)) continue;
+        const t = {merchant:p.merchant, cat:p.cat, cur:p.cur, amt:p.amt};
+        const amt = p.cur==='USD' ? p.amt*S.rate : p.amt;
+        if(items.some(x => Math.abs(x.ts-p.ts) < 15*60e3 && Math.abs(x.amt-amt) < 1)) continue;
+        items.push({key: txKey({...t, amt}), name: p.merchant||catById(p.cat).n, amt, cur:p.cur, raw:p.amt, ts:p.ts, cat:p.cat, pay:p.pay});
+      }
+    }catch(e){}
+  }
+  const groups = {};
+  items.forEach(x => (groups[x.key] = groups[x.key] || []).push(x));
+  const known = new Set(fixedList().map(f => f.key)), out = [];
+  for(const [key, g] of Object.entries(groups)){
+    if(known.has(key) || (S.fixedNo||[]).includes(key)) continue;
+    const months = {}; g.forEach(x => { const d = new Date(x.ts), mk = d.getFullYear()*12+d.getMonth(); (months[mk] = months[mk] || []).push(x); });
+    const mks = Object.keys(months).map(Number).sort((a,b)=>a-b);
+    if(mks.length < 3 && !(mks.length===2 && mks[1]-mks[0]===1 && Date.now() - +addMonths(monthStart(new Date()),-2) < 70*864e5)) continue;
+    if(g.length / mks.length > 1.6) continue;                       // pasa muchas veces al mes: no es un fijo (Uber, mercado...)
+    const per = mks.map(k => months[k].reduce((s,x)=>s+x.amt,0)).sort((a,b)=>a-b), med = per[Math.floor(per.length/2)];
+    const similar = per.filter(v => Math.abs(v-med) <= med*0.25).length / per.length;
+    if(similar < 0.7) continue;
+    const days = g.map(x => new Date(x.ts).getDate()).sort((a,b)=>a-b), mday = days[Math.floor(days.length/2)];
+    const spread = days.filter(d => Math.abs(d-mday) <= 6).length / days.length;
+    if(spread < 0.6) continue;
+    const span = mks[mks.length-1] - mks[0] + 1, coverage = mks.length / span;
+    if(coverage < 0.6) continue;
+    const last = g.reduce((a,b) => a.ts>b.ts ? a : b), usd = g.every(x => x.cur==='USD');
+    out.push({key, name: last.name, amt: usd ? last.raw : Math.round(med), cur: usd ? 'USD' : 'COP', day: mday, cat: last.cat, pay: last.pay,
+      months: mks.length, varies: per[per.length-1] - per[0] > med*0.05, score: mks.length + similar + spread});
+  }
+  return out.sort((a,b) => b.score - a.score || b.amt - a.amt);
+}
+
+let fxEdit = null, fxFound = null;
+function openFixed(id=null){
+  fxEdit = typeof id==='string' ? id : null;
+  const now = new Date(), rows = fixedList().map(f => ({f, s: fixedStatus(f, now)}));
+  const total = rows.reduce((s,r)=>s+r.s.expected,0);
+  $('fxList').innerHTML = rows.length ? `<p class="hint" style="margin-top:0">Total al mes: <b>${money(total)}</b></p>` + rows.map(({f,s}) => `<div class="fx-item ${fxEdit===f.id?'on':''}">
+      <button class="fx-row" data-fxe="${f.id}"><span class="em">${catById(f.cat).e}</span><span class="nm">${esc(f.name)}<small>día ${f.day} · ${esc(payTag(f.pay||'cash'))}</small></span>
+      <span class="st ${s.paid?'ok':s.left<0?'late':''}">${s.paid ? '✓ pagado' : s.left<0 ? 'vencido' : s.left===0 ? 'hoy' : 'en '+s.left+' d'}</span><b class="num">${fmtCur(f.amt, f.cur)}</b></button>
+      ${!s.paid ? `<button class="linkbtn" data-fxpay="${f.id}">Registrar el pago de este mes</button>` : ''}</div>`).join('') : '<p class="hint" style="margin-top:0">Aún no tienes gastos fijos.</p>';
+  const f = fxEdit && S.fixed[fxEdit];
+  $('fxFormTitle').textContent = f ? 'Editar gasto fijo' : 'Agregar a mano';
+  $('fxName').value = f ? f.name : ''; $('fxAmt').value = f ? fmtInput(String(f.amt).replace('.',',')) : ''; $('fxDay').value = f ? f.day : '';
+  fxForm = {cat: f ? f.cat : 'hogar', pay: f ? (f.pay||'cash') : 'cash', cur: f ? f.cur : 'COP'};
+  renderFxForm();
+  $('fxDel').style.display = f ? '' : 'none';
+  renderFxFound();
+  sheet('fixedSheet', true);
+}
+let fxForm = {};
+function renderFxForm(){
+  $('fxCats').innerHTML = CATS.filter(c => !['transfer'].includes(c.id)).map(c => `<button class="pay ${fxForm.cat===c.id?'on':''}" style="--c:${c.c}" data-fxcat="${c.id}">${c.e} ${c.n}</button>`).join('');
+  $('fxPays').innerHTML = ['cash', ...cardKeys()].map(k => `<button class="pay ${fxForm.pay===k?'on':''}" style="--c:${payInfo(k).c}" data-fxpy="${esc(k)}">${payInfo(k).e} ${esc(payInfo(k).name)}</button>`).join('');
+  $('fxCur').textContent = fxForm.cur==='USD' ? 'US$' : 'COP';
+}
+function renderFxFound(){
+  if(!fxFound){ $('fxFound').innerHTML = ''; return; }
+  $('fxFound').innerHTML = fxFound.length ? `<h3>Encontré ${fxFound.length} pago${fxFound.length>1?'s':''} que se repite${fxFound.length>1?'n':''}</h3>` + fxFound.map((x,i) => `<div class="fx-sug">
+      <span class="em">${catById(x.cat).e}</span><span class="nm">${esc(x.name)}<small>${fmtCur(x.amt, x.cur)}${x.varies?' aprox.':''} · cerca del día ${x.day} · ${x.months} de los últimos meses</small></span>
+      <span class="btns"><button class="btn2" data-fxadd="${i}">Agregar</button><button class="btn2 ghost" data-fxno="${i}">No es fijo</button></span></div>`).join('')
+    : `<p class="hint">No encontré pagos que se repitan cada mes en tus mensajes y movimientos de los últimos 6 meses. Puedes agregarlos a mano.</p>`;
+}
+$('fxFromCfg').onclick = () => openFixed();
+$('fxScan').onclick = () => {
+  $('fxScan').textContent = 'Buscando…';
+  setTimeout(() => { fxFound = detectRecurring(); $('fxScan').textContent = 'BUSCAR OTRA VEZ'; renderFxFound(); }, 60);
+};
+$('fxFound').onclick = e => {
+  const a = e.target.closest('[data-fxadd]'), n = e.target.closest('[data-fxno]');
+  if(a){ const x = fxFound.splice(+a.dataset.fxadd,1)[0]; S.fixed['f'+uid()] = {name:x.name, key:x.key, amt:x.amt, cur:x.cur, day:x.day, cat:x.cat, pay:x.pay}; save(); render(); toast(`${x.name} agregado a tus fijos`); openFixed(); }
+  if(n){ const x = fxFound.splice(+n.dataset.fxno,1)[0]; S.fixedNo = [...(S.fixedNo||[]), x.key]; save(); renderFxFound(); }
+};
+$('fxList').onclick = e => {
+  const p = e.target.closest('[data-fxpay]');
+  if(p){ const f = S.fixed[p.dataset.fxpay]; sheet('fixedSheet', false);
+    openAdd(null, {pay: f.pay||'cash', cat: f.cat}); form.cur = f.cur; form.fixed = p.dataset.fxpay; $('amt').value = fmtInput(String(f.amt).replace('.',',')); $('note').value = f.name; renderCur(); sizeAmt(); validate(); return; }
+  const b = e.target.closest('[data-fxe]'); if(b) openFixed(b.dataset.fxe);
+};
+$('fxCats').onclick = e => { const b = e.target.closest('[data-fxcat]'); if(b){ fxForm.cat = b.dataset.fxcat; renderFxForm(); } };
+$('fxPays').onclick = e => { const b = e.target.closest('[data-fxpy]'); if(b){ fxForm.pay = b.dataset.fxpy; renderFxForm(); } };
+$('fxCur').onclick = () => { fxForm.cur = fxForm.cur==='USD' ? 'COP' : 'USD'; renderFxForm(); };
+$('fxAmt').addEventListener('input', e => { e.target.value = fmtInput(e.target.value); });
+$('fxSave').onclick = () => {
+  const name = $('fxName').value.trim(), amt = parseNumber($('fxAmt').value), day = Math.max(1, Math.min(31, parseInt($('fxDay').value)||0));
+  if(!name || !(amt>0) || !parseInt($('fxDay').value)){ toast('Completa nombre, monto y día del mes'); return; }
+  const id = fxEdit || 'f'+uid(), old = S.fixed[id] || {};
+  S.fixed[id] = {...old, name, amt, cur: fxForm.cur, day, cat: fxForm.cat, pay: fxForm.pay, key: old.key || mkey(name)};
+  save(); render(); toast('Gasto fijo guardado'); openFixed();
+};
+$('fxDel').onclick = () => { if(!fxEdit || !confirm('¿Quitar este gasto fijo?')) return; delete S.fixed[fxEdit]; save(); render(); openFixed(); };
+
+// avisos: el día antes y el día del pago
+function fixedNotes(){
+  const now = new Date(), out = [];
+  for(const f of fixedList()){
+    const s = fixedStatus(f, now); if(s.paid) continue;
+    const k = `fx:${f.id}:${monthKey(now)}:${s.left<=0 ? 'due' : 'pre'}`;
+    if(s.left <= 1 && s.left >= -3 && !S.notified[k]){
+      S.notified[k] = 1;
+      out.push({title: s.left===1 ? `Mañana vence: ${f.name}` : s.left===0 ? `Hoy vence: ${f.name}` : `Vencido: ${f.name}`, text: `${fmtCur(f.amt, f.cur)} · día ${f.day}${f.pay && f.pay!=='cash' ? ' · '+payTag(f.pay) : ''}`, q:'view=home'});
+    }
+  }
+  if(out.length) save();
+  return out;
 }
 
 /* ---- Metas de ahorro ---- */
@@ -1839,6 +2031,7 @@ $('saveBtn').onclick = () => {
   const key = strip(t.merchant || note).trim();
   if(key && t.type==='out' && t.cat!=='otros' && t.cat!=='retiro') S.rules[key] = t.cat;
   if(t.type!=='save'){ delete t.dir; delete t.goal; }
+  if(!t.fixed) delete t.fixed;
   if(t.raw){ const h=hash(t.raw); if(!S.hashes.includes(h)) S.hashes.push(h); }
   save(); sheet('addSheet', false); render(); budgetToasts(); missionToasts();
   if(t.type==='save'){ const g = S.goals[t.goal||'general'];
@@ -2328,6 +2521,7 @@ $('importFile').onchange = async e => {
     S.tx.push(...d.tx.filter(t => !ids.has(t.id)).map(t => ({cur:'COP', ...t})));
     S.cards = {...(d.cards||{}), ...S.cards};
     S.goals = {...(d.goals||{}), ...S.goals};
+    S.fixed = {...(d.fixed||{}), ...S.fixed};
     if(!Object.keys(S.budgets||{}).length && d.budgets) S.budgets = d.budgets;
     if(d.missions){ S.missions.pick = {...d.missions.pick, ...S.missions.pick}; S.missions.res = {...d.missions.res, ...S.missions.res}; S.missions.manual = {...d.missions.manual, ...S.missions.manual}; }
     if(d.char && S.char==='moneda') S.char = d.char;

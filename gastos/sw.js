@@ -1,4 +1,4 @@
-const CACHE = 'gastos-v8';
+const CACHE = 'gastos-v9';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './bowlby.woff2', './chars/moneda.png', './chars/billete.png', './chars/tarjeta.png', './chars/osito.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
