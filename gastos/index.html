@@ -523,6 +523,15 @@ body{padding-top:calc(var(--safe-t) + 26px);padding-bottom:calc(var(--safe-b) + 
 .db-trend{font-size:12px;font-weight:800;margin:4px 0 2px}
 .goal .l span.up{color:var(--crimson)}
 .kpis .kpi:last-child:nth-child(even){grid-column:1/-1}
+/* ===== desglose de libre ===== */
+#netBtn small.why{display:block;font-size:10.5px;font-weight:700;opacity:.7;margin-top:2px}
+.frbox{border:2.5px solid var(--ink);border-radius:18px;padding:6px 14px;background:var(--paper)}
+.fr{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:2px dotted #d9d0d4;font-size:14px;font-weight:700}
+.fr small{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
+.fr b{white-space:nowrap;font-weight:850}
+.fr.info{color:var(--muted)}.fr.info b{color:var(--muted);text-decoration:line-through}
+.fr.pend b{color:var(--crimson)}
+.fr.total{border-bottom:0;font-size:16px}.fr.total b{font-size:18px;color:var(--dodger)}.fr.total.neg b{color:var(--crimson)}
 </style>
 </head>
 <body>
@@ -547,7 +556,7 @@ body{padding-top:calc(var(--safe-t) + 26px);padding-bottom:calc(var(--safe-b) + 
       <div class="moodtxt" id="moodTxt"></div>
       <div class="row">
         <div>Esta semana<b class="num" id="weekTotal"></b></div>
-        <div style="text-align:right"><span id="netLbl">Disponible del mes</span><b class="num" id="netTotal"></b></div>
+        <button id="netBtn" style="text-align:right;color:inherit"><span id="netLbl">Disponible del mes</span><b class="num" id="netTotal"></b><small class="why">¿cómo se calcula? ›</small></button>
       </div>
     </div>
     <div class="card savecard" id="saveCard"></div>
@@ -725,6 +734,13 @@ body{padding-top:calc(var(--safe-t) + 26px);padding-bottom:calc(var(--safe-b) + 
   <button class="btn2" id="pasteBtn" style="margin:0 0 12px">Pegar del portapapeles</button>
   <div id="smsResults"></div>
   <button class="primary d" id="smsSave" disabled>AGREGAR</button>
+</div></div>
+
+<!-- DESGLOSE DE LIBRE -->
+<div class="sheet" id="freeSheet"><div class="sheet-inner">
+  <div class="grab"></div>
+  <h2 class="d" id="freeTitle">¿Cuánto me queda?</h2>
+  <div id="freeBody"></div>
 </div></div>
 
 <!-- DEUDAS -->
@@ -1091,6 +1107,8 @@ function parseSMS(text, fallbackTs){
     if(/^(tu|su|la|el|cuenta|tarjeta|bancolombia|nequi|daviplata|ahorros)\b/i.test(merchant) || /^[\d\s]+$/.test(merchant)) merchant='';
   }
   if(type==='in' && from_) merchant = from_[1].trim();
+  merchant = merchant.replace(/\s+(?:a|en)\s+(?:tu|su)\b.*$/i,'').trim();
+  merchant = merchant.replace(/^(?:un\s+)?(?:pago\s+de\s+)?n[oó]mina\s+de\s+/i,'').trim();
 
   let ts = fallbackTs || Date.now();
   const dm = t.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);
@@ -1143,7 +1161,7 @@ function render(){
   $('moodTxt').textContent = md.txt; $('moodTxt').className = 'moodtxt m-'+md.m;
   pushWidget(now, mOut, mIn);
   $('todayTotal').textContent = money(spent(inRange(dayStart(now), addDays(dayStart(now),1))));
-  const mSave = savedNet(mList), pend = fixedPending(now) + debtCuotaPending(now), free = mIn - mOut - mSave - debtPaidIn(mList) + debtNewIn(mList) - pend;
+  const fb = freeBreakdown(now, mList), mSave = fb.sv, pend = fb.pend, free = fb.free;
   $('netTotal').textContent = (free<0?'−':'') + money(Math.abs(free));
   $('netLbl').textContent = pend ? 'Libre tras fijos' : 'Disponible del mes';
   renderSaveCard(mSave);
@@ -1573,6 +1591,25 @@ function summaries(){
   return out;
 }
 
+function openFree(){
+  const now = new Date(), fb = freeBreakdown(now), row = (lbl, v, sign, sub='', cls='') => `<div class="fr ${cls}"><span>${lbl}${sub?`<small>${sub}</small>`:''}</span><b class="num">${sign}${money(Math.abs(v))}</b></div>`;
+  $('freeTitle').textContent = `¿Cuánto me queda en ${MES[now.getMonth()]}?`;
+  $('freeBody').innerHTML = `<div class="frbox">
+    ${row('Ingresos del mes', fb.inc, '+')}
+    ${fb.nw ? row('Préstamos que recibiste', fb.nw, '+') : ''}
+    ${row('Gastos pagados con tu plata', fb.out - fb.cred, '−', 'efectivo, débito y transferencias')}
+    ${fb.cred ? row('Compras con tarjeta de crédito', fb.cred, '', 'no se restan aquí: salen cuando pagas la tarjeta', 'info') : ''}
+    ${fb.sv ? row('Ahorraste', fb.sv, '−') : ''}
+    ${fb.pay ? row('Abonos a deudas', fb.pay, '−') : ''}
+    ${fb.fx.map(x => row(`Fijo pendiente: ${esc(x.f.name)}`, x.s.expected, '−', `día ${x.f.day}${x.s.left<0?' · vencido':''}`, 'pend')).join('')}
+    ${fb.cu.map(x => row(`Cuota pendiente: ${esc(x.d.name)}`, x.left, '−', x.paid ? `cuota ${money(x.d.cuota)} · ya abonaste ${money(x.paid)}` : `cuota ${money(x.d.cuota)}`, 'pend')).join('')}
+    <div class="fr total ${fb.free<0?'neg':''}"><span>${fb.pend ? 'Libre tras fijos y cuotas' : 'Disponible'}</span><b class="num">${fb.free<0?'−':''}${money(Math.abs(fb.free))}</b></div></div>
+    ${fb.pend ? `<p class="hint">Si algún pendiente ya lo pagaste o está mal, edítalo:</p><div class="row2"><button class="btn2" id="frFx" style="margin:0">Gastos fijos</button><button class="btn2" id="frDb" style="margin:0">Deudas</button></div>` : ''}`;
+  const fx = $('frFx'); if(fx) fx.onclick = () => { sheet('freeSheet', false); openFixed(); };
+  const db = $('frDb'); if(db) db.onclick = () => { sheet('freeSheet', false); openDebts(); };
+  sheet('freeSheet', true);
+}
+$('netBtn').onclick = openFree;
 function renderSaveCard(mSave){
   const gl = goalsList(), total = gl.reduce((s,g)=>s+g.saved,0), withT = gl.filter(g => g.target>0 && g.id!=='general');
   $('saveCard').innerHTML = `<div class="sc-top"><div><span>Ahorraste este mes</span><b class="d num">${mSave<0?'−':''}${money(Math.abs(mSave))}</b></div>
@@ -1592,7 +1629,7 @@ const MOODS = {
   normal:{txt:['Vas al ritmo de lo previsto.','Todo en orden por ahora.','Mes tranquilo, sigue así.']},
   preocupada:{txt:['Ojo: vas un poco por encima del ritmo.','Frena un poquito los gastos hormiga.','Vas más rápido de lo planeado.']},
   crisis:{txt:['Alerta: vas muy por encima del ritmo del mes.','Este mes se está saliendo de control.','Pausa las compras que no sean urgentes.']},
-  sinplata:{txt:['Ojo: lo que gastas y ahorras ya supera lo que entró.','Este mes sale más de lo que entra.']},
+  sinplata:{txt:['Ojo: con lo que falta por pagar, este mes no te alcanza.','Este mes sale más de lo que entra. Toca “Libre” para ver por qué.']},
 };
 function monthMood(ref=new Date(), full=false){
   const a = monthStart(ref), b = addMonths(a,1), l = inRange(a, full ? b : new Date(Math.min(+b, +ref + 1)));
@@ -1604,7 +1641,8 @@ function monthMood(ref=new Date(), full=false){
   // los gastos fijos (arriendo, servicios) se pagan cuando toca: no cuentan para el ritmo
   const fx = fixedList().map(f => fixedStatus(f, ref)), fxPaid = fx.reduce((s,x) => s + (x.paid ? x.amt : 0), 0), fxAll = fx.reduce((s,x) => s + x.expected, 0);
   let m = 'normal', ratio = null, key = 'normal';
-  if(inc && out + Math.max(0, sv) + debtPaidIn(l) + pend > inc + debtNewIn(l)){ m = 'crisis'; key = 'sinplata'; }
+  if(inc && !full && freeBreakdown(ref, l).free < 0){ m = 'crisis'; key = 'sinplata'; }
+  else if(inc && full && freeBreakdown(ref, l, false).free < 0){ m = 'crisis'; key = 'sinplata'; }
   else if(base){
     const varBase = Math.max(base - fxAll, base * 0.2);
     ratio = Math.max(0, out - fxPaid) / (varBase * Math.max(day, 3) / dim);
@@ -1766,17 +1804,11 @@ function debtBalance(id){
   for(const t of debtMoves(id)) if(after(t)) b += (t.dir==='new' ? 1 : -1) * fullCop(t);
   return Math.round(b);
 }
+const debtCuotaPending = (ref=new Date()) => debtCuotaPendingList(ref).reduce((s,x)=>s+x.left,0);
 const debtsList = () => Object.entries(S.debts||{}).map(([id,d]) => ({id, ...d, bal: debtBalance(id)}));
 const debtPaidIn = l => l.filter(t => isDebt(t) && t.dir!=='new').reduce((s,t)=>s+fullCop(t),0);
 const debtNewIn = l => l.filter(t => isDebt(t) && t.dir==='new').reduce((s,t)=>s+fullCop(t),0);
 const creditBuysIn = l => l.filter(t => t.type==='out' && (S.cards[payOf(t)]||{}).kind==='cred').reduce((s,t)=>s+fullCop(t),0);
-function debtCuotaPending(ref=new Date()){
-  const a = monthStart(ref), l = inRange(a, addMonths(a,1));
-  return debtsList().filter(d => d.cuota > 0 && d.bal > 0).reduce((s,d) => {
-    const paid = l.filter(t => isDebt(t) && t.dir!=='new' && payOfDebt(t)===d.id).reduce((x,t)=>x+fullCop(t),0);
-    return s + Math.max(0, Math.min(d.cuota, d.bal) - paid);
-  }, 0);
-}
 function payoffTxt(d){
   if(!(d.bal > 0)) return '🎉 ¡Pagada!';
   if(!(d.cuota > 0)) return '';
@@ -1897,15 +1929,43 @@ function debtNotes(){
 const mkey = m => strip(m||'').replace(/[^a-z ]/g,' ').split(/\s+/).filter(w => w.length>2 && !['las','los','del','por','con','sas','ltda'].includes(w)).slice(0,2).join(' ');
 const txKey = t => mkey(t.merchant||t.note) || `${t.cat}|${Math.round(copOf(t)/5000)}`;
 const fixedList = () => Object.entries(S.fixed||{}).map(([id,f]) => ({id, ...f})).sort((a,b) => a.day-b.day);
+// ¿este gasto fijo es en realidad el pago de una deuda registrada? (ej. fijo "Visa" y deuda "Visa Bancolombia")
+function fixedDebt(f){
+  const fk = mkey(f.name);
+  return debtsList().find(d => { const dk = mkey(d.name); return (fk && dk && (fk===dk || dk.includes(fk) || fk.includes(dk))) || (d.card && new RegExp('\\b'+d.card+'\\b').test(f.name||'')); }) || null;
+}
 function fixedStatus(f, ref=new Date()){
-  const a = monthStart(ref), b = addMonths(a,1), l = inRange(a,b).filter(isSpend);
+  const a = monthStart(ref), b = addMonths(a,1), all = inRange(a,b), l = all.filter(isSpend);
   const expected = f.cur==='USD' ? f.amt*S.rate : f.amt;
-  const paid = l.find(t => (f.key && txKey(t)===f.key) || (t.cat===f.cat && Math.abs(copOf(t)-expected) <= expected*0.15 && (!f.key || !mkey(t.merchant||t.note))) || t.fixed===f.id);
+  const fd = fixedDebt(f);
+  const paid = l.find(t => (f.key && txKey(t)===f.key) || (t.cat===f.cat && Math.abs(copOf(t)-expected) <= expected*0.15 && (!f.key || !mkey(t.merchant||t.note))) || t.fixed===f.id)
+    || all.find(t => isDebt(t) && t.dir!=='new' && ((fd && payOfDebt(t)===fd.id) || (f.key && txKey(t)===f.key) || t.fixed===f.id));
   const dim = new Date(ref.getFullYear(), ref.getMonth()+1, 0).getDate(), day = Math.min(f.day, dim);
   const due = new Date(ref.getFullYear(), ref.getMonth(), day), left = Math.round((+due - +dayStart(ref))/864e5);
   return {paid, due, left, expected, amt: paid ? copOf(paid) : expected};
 }
-function fixedPending(ref=new Date()){ return fixedList().map(f => ({f, s: fixedStatus(f, ref)})).filter(x => !x.s.paid).reduce((s,x)=>s+x.s.expected, 0); }
+function fixedPendingList(ref=new Date()){
+  // los fijos que corresponden a una deuda con cuota ya se cuentan en las cuotas: no se repiten
+  return fixedList().map(f => ({f, s: fixedStatus(f, ref), d: fixedDebt(f)})).filter(x => !x.s.paid && !(x.d && x.d.cuota > 0));
+}
+function fixedPending(ref=new Date()){ return fixedPendingList(ref).reduce((s,x)=>s+x.s.expected, 0); }
+function debtCuotaPendingList(ref=new Date()){
+  const a = monthStart(ref), l = inRange(a, addMonths(a,1));
+  return debtsList().filter(d => d.cuota > 0 && d.bal > 0).map(d => {
+    const paid = l.filter(t => isDebt(t) && t.dir!=='new' && payOfDebt(t)===d.id).reduce((x,t)=>x+fullCop(t),0);
+    return {d, paid, left: Math.max(0, Math.min(d.cuota, d.bal) - paid)};
+  }).filter(x => x.left > 0);
+}
+/* Plata libre del mes (vista de caja): lo que entró menos lo que salió de tus cuentas.
+   Las compras con tarjeta de crédito no salen de tu cuenta hasta que pagas la tarjeta (abono). */
+function freeBreakdown(ref=new Date(), list=null, withPending=true){
+  const a = monthStart(ref), l = list || inRange(a, addMonths(a,1));
+  const inc = earned(l), out = spent(l), cred = creditBuysIn(l.filter(isSpend)), sv = savedNet(l), pay = debtPaidIn(l), nw = debtNewIn(l);
+  const fx = withPending ? fixedPendingList(ref) : [], cu = withPending ? debtCuotaPendingList(ref) : [];
+  const fxSum = fx.reduce((s,x)=>s+x.s.expected,0), cuSum = cu.reduce((s,x)=>s+x.left,0);
+  const free = inc + nw - (out - cred) - sv - pay - fxSum - cuSum;
+  return {inc, out, cred, sv, pay, nw, fx, cu, fxSum, cuSum, free, pend: fxSum + cuSum};
+}
 function renderFixedCard(now){
   const fl = fixedList();
   if(!fl.length){ $('fixedCard').innerHTML = `<div class="fx-empty"><div><b>Gastos fijos</b><span>Arriendo, servicios, suscripciones…</span></div><button class="btn2" id="fxOpen">Configurar</button></div>`; $('fxOpen').onclick = openFixed; return; }
@@ -2146,7 +2206,7 @@ function renderBalance(){
   const d1 = deltaTxt(tot, pCmp); $('kOutD').textContent = ongoing && pCmp ? d1.t.replace('vs '+(bP==='week'?'semana':'mes')+' anterior', 'vs el mismo día ' + (bP==='week'?'de la semana':'del mes') + ' anterior') : d1.t; $('kOutD').className = d1.c;
   $('kIn').textContent = money(inc);
   const d2 = deltaTxt(inc, pInc, 'up'); $('kInD').textContent = d2.t.replace(/ vs .*/,''); $('kInD').className = d2.c;
-  const sv = savedNet(list), pSv = savedNet(prev), dPay = debtPaidIn(list), dBuy = creditBuysIn(list), free = inc - tot - sv - dPay + debtNewIn(list);
+  const sv = savedNet(list), pSv = savedNet(prev), dPay = debtPaidIn(list), dBuy = creditBuysIn(list), free = freeBreakdown(a, list, false).free;
   $('kDebt').textContent = money(dPay); $('kDebtD').textContent = dBuy ? `compraste ${money(dBuy)} con crédito` : 'sin compras con crédito'; $('kDebtD').className = dBuy > dPay ? 'up' : dBuy||dPay ? 'down' : '';
   $('kSave').textContent = (sv<0?'−':'') + money(Math.abs(sv));
   const d4 = deltaTxt(sv, pSv, 'up'); $('kSaveD').textContent = sv || pSv ? d4.t.replace(/ vs .*/,'') : 'guárdalo con + → Ahorro'; $('kSaveD').className = sv||pSv ? d4.c : '';
