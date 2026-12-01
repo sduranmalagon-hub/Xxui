@@ -409,6 +409,60 @@ body{padding-top:calc(var(--safe-t) + 26px);padding-bottom:calc(var(--safe-b) + 
 .bar{bottom:calc(var(--safe-b) + 18px)}
 .toast{top:calc(var(--safe-t) + 22px)}
 .sheet{padding-bottom:calc(var(--safe-b) + 26px);max-height:90dvh}
+/* ===== dashboard de balance ===== */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 16px}
+.kpi{border:2.5px solid var(--ink);box-shadow:var(--stk);border-radius:18px;padding:11px 11px 10px;background:var(--paper);min-width:0}
+.kpi.main{grid-column:1/-1;background:#141414;color:#fff;padding:16px 18px}
+.kpi span{display:block;font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.kpi.main span{color:var(--sky);font-size:12px}
+.kpi b{display:block;font-size:14px;font-weight:850;margin-top:4px;line-height:1.2;overflow-wrap:anywhere;color:var(--fg);letter-spacing:-.01em}
+.kpi.main b{font-size:40px;font-weight:400;color:#fff;line-height:1.1}
+.kpi small{display:block;font-size:10.5px;font-weight:800;margin-top:3px;color:var(--muted)}
+.kpi.main small{font-size:12px;color:#cfcfcf}
+.up{color:var(--crimson)!important}.down{color:var(--dodger)!important}
+.kpi.main small.up{color:#FF8A99!important}.kpi.main small.down{color:var(--sky)!important}
+.card h3 small{font-weight:700;text-transform:none;letter-spacing:0;color:var(--muted);font-size:11px;margin-left:6px}
+.pace,.chart2{position:relative}
+.pace svg,.chart2 svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y;user-select:none}
+.pace .gl,.chart2 .gl{stroke:var(--surface2);stroke-width:1}
+.pace .axis,.chart2 .axis{stroke:var(--fg);stroke-width:1.5}
+.pace .tk,.chart2 .tk{font-size:10px;font-weight:700;fill:var(--muted)}
+.chart2 .tk.on{fill:var(--fg);font-weight:900}
+.pace .curl{fill:none;stroke:var(--crimson);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.pace .prevl{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:4 4}
+.pace .curd{fill:var(--crimson);stroke:var(--paper);stroke-width:2}
+.pace .prevd{fill:var(--muted);stroke:var(--paper);stroke-width:2}
+.pace .budl{stroke:var(--dodger);stroke-width:1.5;stroke-dasharray:6 4}
+.pace .lbl{font-size:10px;font-weight:800;fill:var(--dodger)}
+.pace .xh{stroke:var(--fg);stroke-width:1;opacity:.4}
+.tip{position:absolute;top:-6px;transform:translate(-50%,-100%);background:#141414;color:#fff;border-radius:10px;padding:6px 9px;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2;line-height:1.35}
+.tip .muted2{color:#bdbdbd}
+.plegend.row{flex-direction:row;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
+.plegend .sw{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.plegend .sw.cur{background:var(--crimson)}.plegend .sw.prev{background:var(--muted)}
+.chart2 .bar{fill:var(--fg)}.chart2 .mx{fill:var(--crimson)}.chart2 .sel{fill:var(--dodger)}.chart2 .zero{fill:var(--surface2)}
+.chart2 .hit{fill:transparent;cursor:pointer}
+.chart2 .vl{font-size:11px;font-weight:900;fill:var(--fg)}
+.daydet{margin-top:10px;border-top:2px dotted #d9d0d4;padding-top:8px}
+.dh{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px}.dh span{color:var(--muted);font-weight:700}
+.mini{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:6px 0;font-size:13px;font-weight:600;border-bottom:1.5px dotted #d9d0d4;text-align:left}
+.mini:last-child{border-bottom:0}
+.mini span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.mini .cico{width:20px;height:20px}
+.payrow{display:flex;align-items:center;gap:14px}
+.payrow .donut{width:100px;height:100px;margin:0;flex:none}
+.payrow #bPays{flex:1;min-width:0}
+.donut .dtrack{stroke:var(--surface2)}
+.donut circle[data-pay]{cursor:pointer;transition:opacity .2s}
+.pl{display:flex;align-items:center;gap:8px;width:100%;padding:5px 6px;border-radius:10px;font-size:13px;font-weight:700;text-align:left}
+.pl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl.on{background:var(--field);outline:2px solid var(--ink)}
+.paysel{margin-top:10px;padding:9px 11px;border-radius:12px;background:var(--field);border:2px solid var(--ink);font-size:12.5px}
+.paysel b{display:block;font-size:13.5px}
+.catrow{width:100%;text-align:left;display:block;color:inherit}
+.delta2{font-size:11px;font-weight:800;margin-left:6px;color:var(--muted)}
+.catdetail{margin:-4px 0 14px;padding:6px 11px;background:var(--field);border-radius:12px;border:2px solid var(--ink)}
+.linkbtn{font-size:12px;font-weight:900;text-decoration:underline;margin:6px 0 4px;color:var(--fg)}
 </style>
 </head>
 <body>
@@ -461,22 +515,16 @@ body{padding-top:calc(var(--safe-t) + 26px);padding-bottom:calc(var(--safe-b) + 
       <b id="pLabel" class="d"></b>
       <button class="icon-btn" id="nextP" aria-label="Siguiente"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
-    <div class="bhero">
-      <div class="lbl">Gastaste</div>
-      <div class="amt d num" id="bTotal"></div>
-      <div style="font-size:13px;font-weight:700;opacity:.9" id="bEq"></div>
-      <span class="delta" id="bDelta"></span>
+    <div class="kpis">
+      <div class="kpi main"><span>Gastaste</span><b class="d num" id="kOut"></b><small id="kOutD"></small></div>
+      <div class="kpi"><span>Ingresos</span><b class="num" id="kIn"></b><small id="kInD"></small></div>
+      <div class="kpi"><span>Neto</span><b class="num" id="kNet"></b><small id="kNetD"></small></div>
+      <div class="kpi"><span>Por día</span><b class="num" id="kAvg"></b><small id="kAvgD"></small></div>
     </div>
-    <div class="trio">
-      <div style="background:var(--green);color:var(--flossy)"><span>Ingresos</span><b class="d num" id="bIn"></b><small class="sub">Neto <b class="num" id="bNet"></b></small></div>
-      <div style="background:var(--surface);color:var(--muted)"><span>Efectivo</span><b class="num" id="bCash" style="color:var(--text)"></b><span style="display:block;margin-top:6px">Tarjetas</span><b class="num" id="bCard" style="color:var(--text)"></b></div>
-    </div>
-    <div class="card avg"><div><span>Promedio diario</span><b class="d num" id="bAvg"></b></div><div><span>En dólares</span><b class="num" id="bUsd"></b></div></div>
-    <div class="two">
-      <div class="card"><h3>Medio de pago</h3><div id="bDonut"></div><div id="bPays"></div></div>
-      <div class="card"><h3>Por día</h3><div class="chart" id="bChart"></div></div>
-    </div>
-    <div class="card"><h3>Por categoría</h3><div id="bCats"></div></div>
+    <div class="card"><h3>Ritmo de gasto <small>toca o desliza</small></h3><div class="pace" id="bPace"></div><div class="plegend row" id="bPaceLeg"></div></div>
+    <div class="card"><h3>Por día <small>toca una barra</small></h3><div class="chart2" id="bChart"></div><div id="bDay"></div></div>
+    <div class="card"><h3>Medio de pago</h3><div class="payrow"><div id="bDonut"></div><div id="bPays"></div></div><div id="bPaySel"></div><p class="hint" id="bUsd" style="margin:10px 2px 0"></p></div>
+    <div class="card"><h3>Por categoría <small>toca para ver el detalle</small></h3><div id="bCats"></div></div>
     <div class="card" id="bTopCard"><h3>Top 3 lugares</h3><div id="bTop"></div></div>
   </section>
 
@@ -1365,63 +1413,169 @@ function renderBanner(now){
 const bannerHTML = (k, title, tot, p) => `<div class="banner"><div>${title}<b class="d num">${money(tot)}</b></div>
   <button data-open="${p}">Ver balance</button><button class="x" data-dismiss="${k}" aria-label="Cerrar">×</button></div>`;
 
-/* ================= Balance ================= */
+/* ================= Balance (dashboard) ================= */
 let bP='week', bOff=0;
-function renderBalance(){
+const BSEL = {day:null, pay:null, cat:null};
+const SVGNS = 'http://www.w3.org/2000/svg';
+function deltaTxt(cur, prev, good='down'){
+  if(!prev) return {t:'sin período anterior', c:''};
+  const pct = Math.round((cur-prev)/prev*100);
+  if(!pct) return {t:'igual que antes', c:''};
+  const up = pct > 0, cls = (up ? 'up' : 'down');
+  return {t:`${up?'▲':'▼'} ${Math.abs(pct)}% vs ${bP==='week'?'semana':'mes'} anterior`, c: good==='up' ? (up?'down':'up') : cls};
+}
+function periodBounds(){
   const now = new Date();
-  let a,b,pa,labels=[];
+  if(bP==='week'){ const a = addDays(weekStart(now), 7*bOff); return {a, b:addDays(a,7), pa:addDays(a,-7)}; }
+  const a = addMonths(monthStart(now), bOff); return {a, b:addMonths(a,1), pa:addMonths(a,-1)};
+}
+function renderBalance(){
+  const now = new Date(), {a,b,pa} = periodBounds();
   if(bP==='week'){
-    a = addDays(weekStart(now), 7*bOff); b = addDays(a,7); pa = addDays(a,-7);
     const e = addDays(b,-1);
     $('pLabel').textContent = bOff===0 ? 'Esta semana' : bOff===-1 ? 'Semana pasada' : `${a.getDate()} ${MES[a.getMonth()].slice(0,3)} – ${e.getDate()} ${MES[e.getMonth()].slice(0,3)}`;
-    for(let i=0;i<7;i++) labels.push([addDays(a,i), addDays(a,i+1), 'LMXJVSD'[i]]);
-  } else {
-    a = addMonths(monthStart(now), bOff); b = addMonths(a,1); pa = addMonths(a,-1);
-    $('pLabel').textContent = cap(MES[a.getMonth()]) + (a.getFullYear()!==now.getFullYear()?' '+a.getFullYear():'');
-    for(let d=new Date(a); d<b; d=addDays(d,1)) labels.push([new Date(d), addDays(d,1), (d.getDate()===1||d.getDate()%5===0)?d.getDate():'']);
-  }
+  } else $('pLabel').textContent = cap(MES[a.getMonth()]) + (a.getFullYear()!==now.getFullYear()?' '+a.getFullYear():'');
   $('nextP').style.visibility = bOff>=0 ? 'hidden':'visible';
-  const list = inRange(a,b), tot = spent(list), inc = earned(list), prevTot = spent(inRange(pa,a));
-  $('bTotal').textContent = money(tot);
-  $('bEq').textContent = other(tot);
-  const dl = $('bDelta');
-  if(prevTot){
-    const pct = Math.round((tot-prevTot)/prevTot*100);
-    dl.textContent = `${pct>0?'▲':'▼'} ${Math.abs(pct)}% vs ${bP==='week'?'semana':'mes'} anterior`;
-  } else dl.textContent = tot ? 'Primer periodo registrado' : 'Sin gastos';
-  $('bIn').textContent = money(inc);
-  $('bNet').textContent = (inc-tot<0?'−':'+') + money(Math.abs(inc-tot));
 
-  const vals = labels.map(([x,y]) => spent(inRange(x,y)));
-  const max = Math.max(...vals, 1), maxI = vals.indexOf(Math.max(...vals));
-  const todayK = +dayStart(now);
-  if(bP==='month') labels.forEach(l => { const d = l[0].getDate(); l[2] = [1,10,20].includes(d) || +addDays(l[0],1)===+b ? d : ''; });
-  $('bChart').innerHTML = labels.map(([x,,l],i) => `<div><i class="${!vals[i]?'z':i===maxI?'hi':+x===todayK?'on':''}" style="height:${vals[i]/max*85}%"></i><span>${l}</span></div>`).join('');
-  $('bChart').style.gap = bP==='week' ? '4px' : '1px';
+  const list = inRange(a,b), prev = inRange(pa,a);
+  const tot = spent(list), inc = earned(list), pTot = spent(prev), pInc = earned(prev);
+  const elapsed = Math.max(1, Math.ceil((Math.min(+b, Date.now()) - +a)/864e5));
+  const pDays = Math.round((+a - +pa)/864e5);
+  const avg = tot/elapsed, pAvg = pTot/pDays;
 
-  const g = groupCat(list), top = g[0]?.[1]||1;
-  $('bCats').innerHTML = g.length ? g.map(([id,v]) => { const c=catById(id), bud = bP==='month' && S.budgets[id]; return `<div class="cbar"><div class="l"><span>${c.e} ${c.n}</span><span class="num">${money(v)} <span class="muted">${Math.round(v/tot*100)}%</span></span></div><div class="track"><div class="fill" style="width:${v/top*100}%;background:${c.c}"></div></div>${bud?`<div class="bud"><span>Presupuesto ${money(bud)}</span><span>${Math.round(v/bud*100)}%</span></div>`:''}</div>`; }).join('') : '<p class="muted">Nada por aquí.</p>';
+  // indicadores
+  $('kOut').textContent = money(tot);
+  // si el período va por la mitad, se compara con el mismo punto del período anterior
+  const ongoing = +b > Date.now(), pCmp = ongoing ? spent(inRange(pa, new Date(+pa + (Date.now() - +a)))) : pTot;
+  const d1 = deltaTxt(tot, pCmp); $('kOutD').textContent = ongoing && pCmp ? d1.t.replace('vs '+(bP==='week'?'semana':'mes')+' anterior', 'vs el mismo día ' + (bP==='week'?'de la semana':'del mes') + ' anterior') : d1.t; $('kOutD').className = d1.c;
+  $('kIn').textContent = money(inc);
+  const d2 = deltaTxt(inc, pInc, 'up'); $('kInD').textContent = d2.t.replace(/ vs .*/,''); $('kInD').className = d2.c;
+  $('kNet').textContent = (inc-tot<0?'−':'+') + money(Math.abs(inc-tot)); $('kNet').className = 'num ' + (inc-tot<0 ? 'up' : 'down');
+  $('kNetD').textContent = inc-tot>=0 ? 'te sobró' : 'gastaste de más';
+  $('kAvg').textContent = money(avg);
+  const d3 = deltaTxt(avg, pAvg); $('kAvgD').textContent = d3.t.replace(/ vs .*/,''); $('kAvgD').className = d3.c;
 
-  const outs = list.filter(isSpend);
-  $('bCash').textContent = money(outs.filter(isCash).reduce((s,t)=>s+copOf(t),0));
-  $('bCard').textContent = money(outs.filter(t=>!isCash(t)).reduce((s,t)=>s+copOf(t),0));
-  const gp = groupPay(list);
-  let acc = 0; const C = 2*Math.PI*44;
-  $('bDonut').innerHTML = `<svg class="donut" viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="none" stroke="var(--surface2)" stroke-width="22"/>` +
-    gp.map(([k,v]) => { const f = v/(tot||1), seg = `<circle cx="60" cy="60" r="44" fill="none" stroke="${payInfo(k).c}" stroke-width="22" stroke-dasharray="${f*C} ${C}" stroke-dashoffset="${-acc*C}" transform="rotate(-90 60 60)"/>`; acc += f; return seg; }).join('') +
-    `<circle cx="60" cy="60" r="55" fill="none" stroke="#141414" stroke-width="2.5"/><circle cx="60" cy="60" r="33" fill="var(--paper)" stroke="#141414" stroke-width="2.5"/></svg>`;
-  $('bPays').innerHTML = `<div class="plegend">` + (gp.length ? gp.map(([k,v]) => `<span><i class="dot" style="background:${payInfo(k).c}"></i>${esc(payTag(k))}<b>${Math.round(v/tot*100)}%</b></span>`).join('') : '<span class="muted">Sin gastos</span>') + `</div>`;
-  $('bUsd').textContent = fmtCur(outs.filter(t=>t.cur==='USD').reduce((s,t)=>s+t.amt,0),'USD');
-  const days = Math.max(1, Math.ceil((Math.min(+b, Date.now()) - +a)/864e5));
-  $('bAvg').textContent = money(tot/days);
+  renderPace(a, b, pa, list, prev);
+  renderDays(a, b, list);
+  renderPayDash(list, tot);
+  renderCatsDash(list, prev, tot);
 
-  const mer = {};
+  // compras hechas en dólares
+  const usdT = list.filter(t => isSpend(t) && t.cur==='USD'), usdSum = usdT.reduce((s,t)=>s+mine(t),0);
+  $('bUsd').innerHTML = usdSum ? `Pagaste <b>${fmtCur(usdSum,'USD')}</b> directamente en dólares (${usdT.length} compra${usdT.length>1?'s':''}, ≈ ${fmtCur(usdT.reduce((s,t)=>s+copOf(t),0),'COP')}). Ya está incluido en los totales.` : '';
+
+  // top 3 lugares
+  const outs = list.filter(isSpend), mer = {};
   outs.forEach(t => { const k=(t.merchant||t.note||'').trim(); if(k) mer[k]=(mer[k]||0)+copOf(t); });
-  const tm = Object.entries(mer).sort((x,y)=>y[1]-x[1]).slice(0,3);
-  const medal = ['#D7263D','#0197F6','#FFFFFF'];
+  const tm = Object.entries(mer).sort((x,y)=>y[1]-x[1]).slice(0,3), medal = ['#D7263D','#0197F6','#FFFFFF'];
   $('bTopCard').style.display = tm.length?'':'none';
   $('bTop').innerHTML = tm.map(([k,v],i) => { const n = outs.filter(t => (t.merchant||t.note||'').trim()===k).length;
-    return `<div class="rank"><div class="pos d" style="background:${medal[i]}">${i+1}</div><div class="nm">${esc(k)}<small>${n} ${n===1?'vez':'veces'} · ${Math.round(v/tot*100)}% del total</small></div><b class="num">${money(v)}</b></div>`; }).join('');
+    return `<div class="rank"><div class="pos d" style="background:${medal[i]}">${i+1}</div><div class="nm">${esc(k)}<small>${n} ${n===1?'vez':'veces'} · ${Math.round(v/(tot||1)*100)}% del total</small></div><b class="num">${money(v)}</b></div>`; }).join('');
+}
+
+/* Ritmo: gasto acumulado día a día vs el período anterior (una sola escala) */
+function renderPace(a, b, pa, list, prev){
+  const N = Math.round((+b - +a)/864e5), PN = Math.round((+a - +pa)/864e5);
+  const today = Date.now(), lastIdx = +b > today ? Math.floor((today - +a)/864e5) : N-1;
+  const cum = [], pcum = []; let s1 = 0, s2 = 0;
+  for(let i=0;i<N;i++){ const d = addDays(a,i); s1 += spent(inRange(d, addDays(d,1)).filter(t => list.includes(t))); cum.push(i<=lastIdx ? s1 : null); }
+  for(let i=0;i<N;i++){ if(i<PN){ const d = addDays(pa,i); s2 += spent(inRange(d, addDays(d,1))); } pcum.push(s2); }
+  const budget = bP==='month' && S.budgets && S.budgets.total ? S.budgets.total : 0;
+  const max = Math.max(1, ...cum.filter(v=>v!=null), ...pcum, budget) * 1.08;
+  const W = 340, H = 150, L = 4, R = 4, T = 10, B = 20;
+  const x = i => L + (N===1 ? 0 : i/(N-1)) * (W-L-R), y = v => T + (1 - v/max) * (H-T-B);
+  const path = arr => arr.map((v,i) => v==null ? '' : `${i && arr[i-1]!=null ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+  const ticks = bP==='week' ? [...Array(7).keys()].map(i => [i,'LMXJVSD'[i]]) : [0,9,19,N-1].map(i => [i, i+1]);
+  const grid = [0.5,1].map(f => `<line x1="${L}" x2="${W-R}" y1="${y(max/1.08*f)}" y2="${y(max/1.08*f)}" class="gl"/>`).join('');
+  const lastV = cum[lastIdx] ?? 0;
+  $('bPace').innerHTML = `<svg viewBox="0 0 ${W} ${H}" id="paceSvg">
+    ${grid}<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" class="axis"/>
+    ${budget ? `<line x1="${L}" x2="${W-R}" y1="${y(budget)}" y2="${y(budget)}" class="budl"/><text x="${W-R}" y="${y(budget)-4}" text-anchor="end" class="lbl">tope ${money(budget)}</text>` : ''}
+    <path d="${path(pcum)}" class="prevl"/>
+    <path d="${path(cum)}" class="curl"/>
+    <circle cx="${x(lastIdx)}" cy="${y(lastV)}" r="4.5" class="curd"/>
+    ${ticks.map(([i,l]) => `<text x="${x(i)}" y="${H-4}" text-anchor="${i===0?'start':i===N-1?'end':'middle'}" class="tk">${l}</text>`).join('')}
+    <g id="paceG" style="display:none"><line id="paceX" class="xh" y1="${T}" y2="${H-B}"/><circle id="paceA" r="4.5" class="curd"/><circle id="paceB" r="4" class="prevd"/></g>
+  </svg><div class="tip" id="paceTip" style="display:none"></div>`;
+  $('bPaceLeg').innerHTML = `<span><i class="sw cur"></i>${bP==='week'?'Esta semana':'Este mes'}: <b>${money(lastV)}</b></span><span><i class="sw prev"></i>${bP==='week'?'Semana':'Mes'} anterior (mismo día): <b>${money(pcum[lastIdx]||0)}</b></span>`;
+  const svg = $('paceSvg');
+  const move = ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+    const i = Math.max(0, Math.min(N-1, Math.round(((px/r.width*W) - L)/(W-L-R)*(N-1))));
+    const v = cum[i], pv = pcum[i], d = addDays(a,i);
+    $('paceX').setAttribute('x1', x(i)); $('paceX').setAttribute('x2', x(i));
+    $('paceA').setAttribute('cx', v==null ? -10 : x(i)); $('paceA').setAttribute('cy', v==null ? -10 : y(v));
+    $('paceB').setAttribute('cx', x(i)); $('paceB').setAttribute('cy', y(pv));
+    $('paceG').style.display = ''; $('paceA').style.display = v==null ? 'none' : '';
+    const tip = $('paceTip'); tip.style.display = '';
+    tip.innerHTML = `${cap(DIA[d.getDay()])} ${d.getDate()} ${MES[d.getMonth()].slice(0,3)} · ${v==null ? 'aún no llega' : money(v)}<br><span class="muted2">antes: ${money(pv)}</span>`;
+    tip.style.left = Math.max(60, Math.min(r.width-60, x(i)/W*r.width)) + 'px';
+  };
+  svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move); svg.addEventListener('touchmove', move, {passive:true});
+  svg.addEventListener('pointerleave', () => { $('paceTip').style.display='none'; $('paceG').style.display='none'; });
+}
+
+/* Barras por día a todo el ancho; tocar una muestra sus movimientos */
+function renderDays(a, b, list){
+  const N = Math.round((+b - +a)/864e5), days = [], todayK = +dayStart(new Date());
+  for(let i=0;i<N;i++){ const d = addDays(a,i), l = list.filter(t => t.ts>=+d && t.ts<+addDays(d,1)); days.push({d, l, v: spent(l)}); }
+  const max = Math.max(1, ...days.map(x=>x.v)), maxI = days.findIndex(x => x.v===max);
+  if(BSEL.day==null || BSEL.day>=N) BSEL.day = days.findIndex(x => +x.d===todayK) >= 0 && days.find(x => +x.d===todayK).v ? days.findIndex(x => +x.d===todayK) : maxI;
+  const W = 340, H = 150, T = 18, B = 18, gap = N>10 ? 2 : 8, bw = (W - gap*(N-1))/N;
+  const y = v => T + (1 - v/max) * (H-T-B);
+  const bars = days.map((x,i) => {
+    const X = i*(bw+gap), h = x.v ? Math.max(4, (H-T-B)*x.v/max) : 3, Y = H-B-h, cls = i===BSEL.day ? 'sel' : i===maxI && x.v ? 'mx' : x.v ? 'bar' : 'zero';
+    const r = Math.min(4, bw/2);
+    return `<g data-i="${i}"><rect x="${X-gap/2}" y="0" width="${bw+gap}" height="${H}" class="hit"/>
+      <path d="M${X} ${H-B}V${Y+r}q0-${r} ${r}-${r}h${Math.max(0,bw-2*r)}q${r} 0 ${r} ${r}V${H-B}z" class="${cls}"/></g>`;
+  }).join('');
+  const sel = days[BSEL.day], SX = BSEL.day*(bw+gap) + bw/2;
+  const labelIdx = bP==='week' ? [...Array(N).keys()] : [0,4,9,14,19,24,N-1];
+  $('bChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}">${[0.5,1].map(f=>`<line x1="0" x2="${W}" y1="${y(max*f)}" y2="${y(max*f)}" class="gl"/>`).join('')}
+    <line x1="0" x2="${W}" y1="${H-B}" y2="${H-B}" class="axis"/>${bars}
+    ${labelIdx.map(i => `<text x="${i*(bw+gap)+bw/2}" y="${H-4}" text-anchor="middle" class="tk ${i===BSEL.day?'on':''}">${bP==='week' ? 'LMXJVSD'[i] : days[i].d.getDate()}</text>`).join('')}</svg>`;
+  $('bChart').querySelectorAll('[data-i]').forEach(g => g.onclick = () => { BSEL.day = +g.dataset.i; renderDays(a, b, list); });
+  // detalle del día elegido
+  const l = sel.l.slice().sort((x,y)=>y.ts-x.ts), d = sel.d;
+  $('bDay').innerHTML = `<div class="daydet"><div class="dh"><b>${cap(DIA[d.getDay()])} ${d.getDate()} de ${MES[d.getMonth()]}</b><span>${sel.v ? money(sel.v) : 'sin gastos'}${l.length ? ` · ${l.length} mov.` : ''}</span></div>` +
+    l.slice(0,6).map(t => `<button class="mini" data-tx="${t.id}"><span>${catById(t.cat).e} ${esc(t.merchant||t.note||catById(t.cat).n)}</span><b class="${t.type==='in'?'down':''}">${t.type==='in'?'+':'−'}${fmtCur(mine(t),t.cur)}</b></button>`).join('') +
+    (l.length > 6 ? `<p class="hint">y ${l.length-6} más</p>` : '') + `</div>`;
+  $('bDay').querySelectorAll('[data-tx]').forEach(x => x.onclick = () => openAdd(S.tx.find(t => t.id===x.dataset.tx)));
+}
+
+/* Medio de pago: dona pequeña + leyenda que se puede tocar */
+function renderPayDash(list, tot){
+  const gp = groupPay(list), C = 2*Math.PI*40; let acc = 0;
+  if(BSEL.pay && !gp.some(([k]) => k===BSEL.pay)) BSEL.pay = null;
+  $('bDonut').innerHTML = `<svg class="donut" viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="none" class="dtrack" stroke-width="24"/>` +
+    gp.map(([k,v]) => { const f = v/(tot||1), len = Math.max(0, f*C - 2), op = BSEL.pay && BSEL.pay!==k ? .25 : 1;
+      const seg = `<circle data-pay="${esc(k)}" cx="60" cy="60" r="40" fill="none" stroke="${payInfo(k).c}" stroke-width="${BSEL.pay===k?28:24}" opacity="${op}" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-acc*C}" transform="rotate(-90 60 60)"/>`; acc += f; return seg; }).join('') + `</svg>`;
+  $('bPays').innerHTML = gp.length ? gp.map(([k,v]) => `<button class="pl ${BSEL.pay===k?'on':''}" data-pay="${esc(k)}"><i class="dot" style="background:${payInfo(k).c}"></i><span>${esc(payTag(k))}</span><b>${Math.round(v/(tot||1)*100)}%</b></button>`).join('') : '<p class="muted">Sin gastos</p>';
+  const sel = BSEL.pay && gp.find(([k]) => k===BSEL.pay);
+  if(sel){ const n = list.filter(t => isSpend(t) && payOf(t)===BSEL.pay); const big = n.slice().sort((x,y)=>copOf(y)-copOf(x))[0];
+    $('bPaySel').innerHTML = `<div class="paysel"><b>${esc(payInfo(BSEL.pay).name)}</b><span>${money(sel[1])} · ${n.length} compra${n.length>1?'s':''} · ${Math.round(sel[1]/(tot||1)*100)}%${big ? ` · la más alta: ${esc(big.merchant||big.note||catById(big.cat).n)} (${money(copOf(big))})` : ''}</span></div>`;
+  } else $('bPaySel').innerHTML = gp.length ? '<p class="hint" style="margin:8px 0 0">Toca un medio de pago para ver el detalle.</p>' : '';
+  const pick = e => { const t = e.target.closest('[data-pay]'); if(!t) return; BSEL.pay = BSEL.pay===t.dataset.pay ? null : t.dataset.pay; renderPayDash(list, tot); };
+  $('bDonut').onclick = pick; $('bPays').onclick = pick;
+}
+
+/* Categorías con comparación y detalle desplegable */
+function renderCatsDash(list, prev, tot){
+  const g = groupCat(list), pg = Object.fromEntries(groupCat(prev)), top = g[0]?.[1]||1;
+  $('bCats').innerHTML = g.length ? g.map(([id,v]) => {
+    const c = catById(id), p = pg[id]||0, pct = p ? Math.round((v-p)/p*100) : null, bud = bP==='month' && S.budgets[id];
+    const dl = pct==null ? '<span class="delta2">nuevo</span>' : pct ? `<span class="delta2 ${pct>0?'up':'down'}">${pct>0?'▲':'▼'}${Math.abs(pct)}%</span>` : '';
+    const open = BSEL.cat===id, items = open ? list.filter(t => isSpend(t) && t.cat===id).sort((x,y)=>copOf(y)-copOf(x)) : [];
+    return `<button class="cbar catrow ${open?'open':''}" data-cat="${id}"><div class="l"><span>${c.e} ${c.n}${dl}</span><span class="num">${money(v)} <span class="muted">${Math.round(v/(tot||1)*100)}%</span></span></div>
+      <div class="track"><div class="fill" style="width:${v/top*100}%;background:${c.c}"></div></div>${bud?`<div class="bud"><span>Presupuesto ${money(bud)}</span><span>${Math.round(v/bud*100)}%</span></div>`:''}</button>` +
+      (open ? `<div class="catdetail">${items.slice(0,5).map(t => `<button class="mini" data-tx="${t.id}"><span>${new Date(t.ts).getDate()} ${MES[new Date(t.ts).getMonth()].slice(0,3)} · ${esc(t.merchant||t.note||c.n)}</span><b>${money(copOf(t))}</b></button>`).join('')}
+        <button class="linkbtn" data-allcat="${id}">Ver ${items.length > 5 ? 'los '+items.length : 'todos'} en la lista →</button></div>` : '');
+  }).join('') : '<p class="muted">Nada por aquí.</p>';
+  $('bCats').onclick = e => {
+    const tx = e.target.closest('[data-tx]'); if(tx){ openAdd(S.tx.find(t => t.id===tx.dataset.tx)); return; }
+    const all = e.target.closest('[data-allcat]'); if(all){ FILTER.k = 'cat:'+all.dataset.allcat; showView('home'); render(); return; }
+    const r = e.target.closest('[data-cat]'); if(!r) return; BSEL.cat = BSEL.cat===r.dataset.cat ? null : r.dataset.cat; renderCatsDash(list, prev, tot);
+  };
 }
 
 const VIEWS = ['home','balance','misiones','config'];
@@ -1436,7 +1590,7 @@ function showView(v){
 const curView = () => VIEWS.find(x => $(x).classList.contains('on'));
 const NAV = {home:['house','Inicio'], misiones:['target','Misiones'], balance:['chart','Balance'], config:['gear','Ajustes']};
 document.querySelectorAll('[data-go]').forEach(b => { const [i,n] = NAV[b.dataset.go]; b.innerHTML = IC(i)+n; b.onclick = () => { if(b.dataset.go==='balance') setPeriod('week',0); showView(b.dataset.go); }; });
-function setPeriod(p, off){ bP=p; bOff=off; $('periodSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.p===p)); }
+function setPeriod(p, off){ bP=p; bOff=off; BSEL.day=null; BSEL.pay=null; BSEL.cat=null; $('periodSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.p===p)); }
 
 /* ================= Hojas ================= */
 let openSheet=null;
@@ -2022,8 +2176,8 @@ $('addBtn').onclick = () => openAdd(null);
 
 $('smsBtn').onclick = () => { renderSmsAuto(); sheet('smsSheet', true); };
 
-$('prevP').onclick = () => { bOff--; renderBalance(); };
-$('nextP').onclick = () => { if(bOff<0){ bOff++; renderBalance(); } };
+$('prevP').onclick = () => { bOff--; BSEL.day=null; BSEL.pay=null; BSEL.cat=null; renderBalance(); };
+$('nextP').onclick = () => { if(bOff<0){ bOff++; BSEL.day=null; BSEL.pay=null; BSEL.cat=null; renderBalance(); } };
 $('periodSeg').onclick = e => { const b=e.target.closest('button'); if(!b) return; setPeriod(b.dataset.p,0); renderBalance(); };
 $('bannerSlot').onclick = e => {
   const d = e.target.closest('[data-dismiss]'); if(d){ S.dismissed[d.dataset.dismiss]=1; save(); render(); return; }
