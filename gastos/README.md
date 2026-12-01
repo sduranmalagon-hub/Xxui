@@ -26,6 +26,9 @@ https://github.com/sduranmalagon-hub/xxui/releases/tag/gastos-app
 
 Opcional: para fijar la clave de firma para siempre, agrega los secretos `KEYSTORE_BASE64` y `KEYSTORE_PASSWORD` en el repositorio. Sin ellos se usa una clave guardada en la caché privada de Actions.
 
+- **Ánimo de Monedita**: feliz, normal, preocupada o en crisis según el ritmo del mes (sin contar los fijos). Si existen `chars/<personaje>-<ánimo>.png` se usan esas caras.
+- **Afiche del mes**: collage para guardar en la galería o compartir (Balance → Mes, el banner del día 1 o la notificación de cierre).
+
 ## Ilustraciones
 
 Los personajes (`chars/`) y los íconos de categoría (`icons/`) son ilustraciones originales de la autora de la app.

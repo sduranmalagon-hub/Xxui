@@ -341,12 +341,11 @@ body{padding-bottom:calc(var(--safe-b) + 110px)}
 .budrow .em .cico{width:26px;height:26px}
 .parsed .cico{width:18px;height:18px}
 .charimg{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
-.charimg.sad{transform:rotate(-8deg) translateY(4px);filter:saturate(.6)}
 .mascot{transform:rotate(6deg);width:100px;height:124px;top:-30px;right:-12px}
-.char .charimg{height:86px;margin:2px 0}
+.char .charwrap{height:86px;margin:2px 0}
 .char.lock .charimg{filter:brightness(0) opacity(.18)}
-.tipcard .charimg{width:76px;height:96px;flex:none}
-.empty .charimg{width:120px;height:150px;margin:0 auto}
+.tipcard .charwrap{width:76px;height:96px;flex:none}
+.empty .charwrap{width:120px;height:150px;margin:0 auto}
 .tipcard{display:flex;gap:12px;align-items:center;background:var(--flossy)}
 .tipcard svg{width:78px;height:92px;flex:none}
 .tipcard .bub{background:#fff;color:#141414;border:2.5px solid var(--ink);border-radius:18px;padding:10px 12px;font-size:13px;font-weight:700;position:relative}
@@ -500,6 +499,21 @@ body{padding-top:calc(var(--safe-t) + 26px);padding-bottom:calc(var(--safe-b) + 
 .fx-sug .nm{flex:1;min-width:150px;font-weight:750;font-size:14px}.fx-sug .nm small{display:block;font-weight:600;color:var(--muted);font-size:12px}
 .fx-sug .btns{display:flex;gap:6px;width:100%}.fx-sug .btn2{margin:0;padding:8px}.fx-sug .btn2.ghost{color:var(--muted)}
 #fxFound h3{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;margin:6px 0 4px}
+/* ===== ánimo y afiche ===== */
+.charwrap{position:relative;display:block;width:100%;height:100%}
+.charwrap .charimg{width:100%;height:100%}
+.charwrap .mfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.mood-feliz .charimg{animation:hop 1.6s ease-in-out infinite}
+.mood-preocupada .charimg{transform:rotate(-7deg)}
+.mood-crisis .charimg{animation:shake .5s ease-in-out infinite;filter:saturate(.7)}
+.mood-feliz .mfx{animation:twinkle 1.6s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes shake{0%,100%{transform:translateX(0) rotate(-2deg)}25%{transform:translateX(-2px) rotate(-4deg)}75%{transform:translateX(2px) rotate(0)}}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.charimg,.mfx{animation:none!important}}
+.moodtxt{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.12);color:#fff}
+.moodtxt.m-feliz{background:var(--dodger)}.moodtxt.m-preocupada{background:#fff;color:#141414}.moodtxt.m-crisis{background:var(--crimson)}
+.posterimg{display:block;width:100%;max-width:360px;margin:0 auto 14px;border-radius:16px;border:2.5px solid var(--ink);aspect-ratio:9/16;background:var(--field)}
 </style>
 </head>
 <body>
@@ -521,6 +535,7 @@ body{padding-top:calc(var(--safe-t) + 26px);padding-bottom:calc(var(--safe-b) + 
       <div class="lbl" id="heroLbl"></div>
       <div class="amt d num" id="heroTotal"></div>
       <div class="eq" id="heroEq"></div>
+      <div class="moodtxt" id="moodTxt"></div>
       <div class="row">
         <div>Esta semana<b class="num" id="weekTotal"></b></div>
         <div style="text-align:right"><span id="netLbl">Disponible del mes</span><b class="num" id="netTotal"></b></div>
@@ -566,6 +581,7 @@ body{padding-top:calc(var(--safe-t) + 26px);padding-bottom:calc(var(--safe-b) + 
     <div class="card"><h3>Medio de pago</h3><div class="payrow"><div id="bDonut"></div><div id="bPays"></div></div><div id="bPaySel"></div><p class="hint" id="bUsd" style="margin:10px 2px 0"></p></div>
     <div class="card"><h3>Por categoría <small>toca para ver el detalle</small></h3><div id="bCats"></div></div>
     <div class="card" id="bTopCard"><h3>Top 3 lugares</h3><div id="bTop"></div></div>
+    <button class="primary d" id="posterBtn" style="display:none">CREAR AFICHE DEL MES</button>
   </section>
 
   <!-- (4) MISIONES -->
@@ -602,13 +618,6 @@ body{padding-top:calc(var(--safe-t) + 26px);padding-bottom:calc(var(--safe-b) + 
     </div>
   </div>
 
-  <div class="card">
-    <h3>Ver totales en</h3>
-    <div class="seg" id="viewSeg" style="margin:0">
-      <button data-v="COP">Pesos (COP)</button>
-      <button data-v="USD">Dólares (USD)</button>
-    </div>
-  </div>
   <div class="card" id="cardsCard"></div>
   <div class="card"><h3>Gastos fijos</h3><p class="hint" style="margin-top:0">Arriendo, servicios, suscripciones. Puedo buscarlos en tus mensajes de los últimos 6 meses.</p><button class="btn2" id="fxFromCfg" style="background:var(--surface);margin:0">Ver y editar gastos fijos</button></div>
   <div class="card" id="budCard"></div>
@@ -698,6 +707,14 @@ body{padding-top:calc(var(--safe-t) + 26px);padding-bottom:calc(var(--safe-b) + 
   <button class="btn2" id="pasteBtn" style="margin:0 0 12px">Pegar del portapapeles</button>
   <div id="smsResults"></div>
   <button class="primary d" id="smsSave" disabled>AGREGAR</button>
+</div></div>
+
+<!-- AFICHE -->
+<div class="sheet" id="posterSheet"><div class="sheet-inner">
+  <div class="grab"></div>
+  <h2 class="d" id="posterTitle">Afiche</h2>
+  <img id="posterImg" class="posterimg" alt="Creando…">
+  <div class="row2"><button class="primary d" id="posterSave" style="margin:0">GUARDAR</button><button class="btn2" id="posterShare" style="margin:0">Compartir</button></div>
 </div></div>
 
 <!-- GASTOS FIJOS -->
@@ -792,7 +809,6 @@ const ICONS = {
 const IC = (n, cls='') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${n==='dots'?3.2:1.9}" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[n]}"/></svg>`;
 
 /* Personajes: ilustraciones originales de la autora de la app (carpeta chars/) */
-const CHAR_IMG = (k, mood) => `<img class="charimg ${mood==='sad'?'sad':''}" src="chars/${k}.png" alt="" draggable="false">`;
 const CHARS = {
   moneda:{n:'Monedita', need:0, svg:(mood='') => CHAR_IMG('moneda', mood)},
   billete:{n:'Billete', need:3, svg:(mood='') => CHAR_IMG('billete', mood)},
@@ -1072,7 +1088,9 @@ function render(){
   $('heroLbl').textContent = 'Gastado en ' + MES[now.getMonth()];
   $('heroTotal').textContent = money(mOut);
   $('heroEq').textContent = other(mOut);
-  $('mascot').innerHTML = MASCOT(mIn && mOut > mIn ? 'sad' : '');
+  const md = monthMood(now);
+  $('mascot').innerHTML = MASCOT(md.m);
+  $('moodTxt').textContent = md.txt; $('moodTxt').className = 'moodtxt m-'+md.m;
   pushWidget(now, mOut, mIn);
   $('todayTotal').textContent = money(spent(inRange(dayStart(now), addDays(dayStart(now),1))));
   const mSave = savedNet(mList), pend = fixedPending(now), free = mIn - mOut - mSave - pend;
@@ -1491,7 +1509,7 @@ function summaries(){
     const a = addMonths(ms,-1), l = inRange(a, ms), tot = spent(l), inc = earned(l), prev = spent(inRange(addMonths(a,-1), a));
     if(tot || inc){
       const pct = prev ? Math.round((tot-prev)/prev*100) : null;
-      out.push({title:`Cierre de ${MES[a.getMonth()]}: ${money(tot)}`, text:`Ingresos ${money(inc)} · neto ${inc-tot<0?'−':'+'}${money(Math.abs(inc-tot))}${pct!=null ? ' · '+(pct>0?'▲ ':'▼ ')+Math.abs(pct)+'% vs el anterior' : ''}`, q:'view=balance&p=month&off=-1'});
+      out.push({title:`Cierre de ${MES[a.getMonth()]}: ${money(tot)}`, text:`Ingresos ${money(inc)} · neto ${inc-tot<0?'−':'+'}${money(Math.abs(inc-tot))}${pct!=null ? ' · '+(pct>0?'▲ ':'▼ ')+Math.abs(pct)+'% vs el anterior' : ''}`, q:'poster=1'});
     }
   }
   save();
@@ -1508,6 +1526,173 @@ function renderSaveCard(mSave){
   $('saveAdd').onclick = () => openAdd(null, {type:'save'});
   $('goalsOpen').onclick = () => openGoals();
 }
+
+/* ---- Ánimo de Monedita según cómo va el mes ----
+   Compara lo gastado con lo "esperado a esta altura": el tope del mes (presupuesto total),
+   o los ingresos menos lo ahorrado, o lo del mes pasado. */
+const MOODS = {
+  feliz:{txt:['¡Vas sobrada este mes!','Así se hace: gastando menos de lo previsto.','Vas mejor que el plan.']},
+  normal:{txt:['Vas al ritmo de lo previsto.','Todo en orden por ahora.','Mes tranquilo, sigue así.']},
+  preocupada:{txt:['Ojo: vas un poco por encima del ritmo.','Frena un poquito los gastos hormiga.','Vas más rápido de lo planeado.']},
+  crisis:{txt:['Alerta: vas muy por encima del ritmo del mes.','Este mes se está saliendo de control.','Pausa las compras que no sean urgentes.']},
+  sinplata:{txt:['Ojo: lo que gastas y ahorras ya supera lo que entró.','Este mes sale más de lo que entra.']},
+};
+function monthMood(ref=new Date(), full=false){
+  const a = monthStart(ref), b = addMonths(a,1), l = inRange(a, full ? b : new Date(Math.min(+b, +ref + 1)));
+  const out = spent(l), inc = earned(l), sv = savedNet(l);
+  const dim = Math.round((+b - +a)/864e5), day = full ? dim : ref.getDate();
+  const prevOut = spent(inRange(addMonths(a,-1), a));
+  const pend = full ? 0 : fixedPending(ref);
+  const base = (S.budgets && S.budgets.total) || (inc ? Math.max(0, inc - sv) * 0.92 : 0) || prevOut;
+  // los gastos fijos (arriendo, servicios) se pagan cuando toca: no cuentan para el ritmo
+  const fx = fixedList().map(f => fixedStatus(f, ref)), fxPaid = fx.reduce((s,x) => s + (x.paid ? x.amt : 0), 0), fxAll = fx.reduce((s,x) => s + x.expected, 0);
+  let m = 'normal', ratio = null, key = 'normal';
+  if(inc && out + Math.max(0, sv) + pend > inc){ m = 'crisis'; key = 'sinplata'; }
+  else if(base){
+    const varBase = Math.max(base - fxAll, base * 0.2);
+    ratio = Math.max(0, out - fxPaid) / (varBase * Math.max(day, 3) / dim);
+    m = key = ratio > 1.3 ? 'crisis' : ratio > 1.05 ? 'preocupada' : ratio < 0.8 && day >= 3 ? 'feliz' : 'normal';
+  }
+  const opts = MOODS[key].txt, txt = opts[(ref.getDate() + a.getMonth()) % opts.length];
+  return {m, ratio, txt};
+}
+const MOOD_FX = {
+  feliz: `<svg class="mfx" viewBox="0 0 100 124"><path d="M14 22l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#0197F6" stroke="#141414" stroke-width="2"/><path d="M86 52l2.4 5.6 5.6 2.4-5.6 2.4L86 68l-2.4-5.6L78 60l5.6-2.4z" fill="#D7263D" stroke="#141414" stroke-width="2"/><path d="M82 10l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#fff" stroke="#141414" stroke-width="2"/></svg>`,
+  normal: '',
+  preocupada: `<svg class="mfx" viewBox="0 0 100 124"><path d="M82 18c5 8 8 12 8 16a8 8 0 0 1-16 0c0-4 3-8 8-16z" fill="#68C5DB" stroke="#141414" stroke-width="2.5"/><path d="M80 30a3 3 0 0 0 3 3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+  crisis: `<svg class="mfx" viewBox="0 0 100 124"><path d="M30 20a10 10 0 0 1 19-4 9 9 0 0 1 16 4 8 8 0 0 1 0 16H32a8 8 0 0 1-2-16z" fill="#141414"/><path d="M50 36l-6 10h7l-5 11" stroke="#D7263D" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 40l-2 5 M64 40l-2 5" stroke="#68C5DB" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+};
+// Usa la variante dibujada (chars/moneda-feliz.png...) si existe; si no, la imagen normal
+const CHAR_IMG = (k, mood) => {
+  const m = MOODS[mood] ? mood : '';
+  const src = m && m!=='normal' ? `chars/${k}-${m}.png` : `chars/${k}.png`;
+  return `<span class="charwrap mood-${m||'normal'}"><img class="charimg" src="${src}" alt="" draggable="false" onerror="this.onerror=null;this.src='chars/${k}.png'">${m ? MOOD_FX[m] : ''}</span>`;
+};
+
+/* ---- Afiche collage de fin de mes ---- */
+const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+function rrect(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x+r, y); c.arcTo(x+w, y, x+w, y+h, r); c.arcTo(x+w, y+h, x, y+h, r); c.arcTo(x, y+h, x, y, r); c.arcTo(x, y, x+w, y, r); c.closePath(); }
+function fitFont(c, t, maxW, size, min, fam, w=''){ while(size > min){ c.font = `${w} ${size}px ${fam}`; if(c.measureText(t).width <= maxW) break; size -= 2; } return size; }
+const MOOD_END = {feliz:'¡Mes redondo! Gastaste menos de lo previsto.', normal:'Mes en orden, al ritmo de lo previsto.', preocupada:'Se pasó un poquito. El próximo, con calma.', crisis:'Mes intenso. El próximo lo arreglamos.'};
+function fitText(c, t, maxW){ if(c.measureText(t).width <= maxW) return t; while(t.length > 2 && c.measureText(t+'…').width > maxW) t = t.slice(0,-1); return t+'…'; }
+async function makePoster(ref){
+  const a = monthStart(ref), b = addMonths(a,1), l = inRange(a,b), prev = inRange(addMonths(a,-1), a);
+  const out = spent(l), inc = earned(l), sv = savedNet(l), pOut = spent(prev), mood = monthMood(addDays(b,-1), true);
+  const cats = groupCat(l).slice(0,4), outs = l.filter(isSpend);
+  const mer = {}; outs.forEach(t => { const k = (t.merchant||t.note||'').trim(); if(k) mer[k] = (mer[k]||0) + copOf(t); });
+  const top = Object.entries(mer).sort((x,y) => y[1]-x[1]).slice(0,3);
+  const byDay = {}; outs.forEach(t => { const k = new Date(t.ts).getDate(); byDay[k] = (byDay[k]||0) + copOf(t); });
+  const maxDay = Object.entries(byDay).sort((x,y) => y[1]-x[1])[0];
+  const mk = monthKey(a), missOk = Object.entries(S.missions.res).filter(([k,v]) => v==='ok' && (k.startsWith('d:'+mk) || k.startsWith('m:'+mk) || (k.startsWith('w:') && k.slice(2,9)===mk))).length;
+  const pct = pOut ? Math.round((out-pOut)/pOut*100) : null;
+
+  await document.fonts.load('80px Bowlby');
+  const ch = S.char || 'moneda';
+  const [hero, ...icons] = await Promise.all([loadImg(`chars/${ch}-${mood.m}.png`).then(i => i || loadImg(`chars/${ch}.png`)), ...cats.map(([id]) => loadImg(`icons/${id}.png`))]);
+  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'), INK = '#141414', D = 'Bowlby, Impact, sans-serif', T = 'Inter, -apple-system, Roboto, sans-serif';
+  // fondo marfil con puntos
+  c.fillStyle = '#FFF9F0'; c.fillRect(0,0,W,H);
+  c.fillStyle = '#E9E1D6'; for(let y=30;y<H;y+=44) for(let x=30;x<W;x+=44) { c.beginPath(); c.arc(x,y,3,0,7); c.fill(); }
+  const tape = (x, y, w, rot, col='rgba(104,197,219,.75)') => { c.save(); c.translate(x,y); c.rotate(rot); c.fillStyle = col; c.fillRect(-w/2,-22,w,44); c.restore(); };
+  const card = (x, y, w, h, rot, fill, draw) => {
+    c.save(); c.translate(x+w/2, y+h/2); c.rotate(rot); c.translate(-w/2,-h/2);
+    rrect(c, 10, 14, w, h, 34); c.fillStyle = INK; c.fill();
+    rrect(c, -8, -8, w+16, h+16, 40); c.fillStyle = '#fff'; c.fill();
+    rrect(c, 0, 0, w, h, 34); c.fillStyle = fill; c.fill(); c.lineWidth = 7; c.strokeStyle = INK; c.stroke();
+    draw(); c.restore();
+  };
+  const label = (t, x, y, col) => { c.font = `800 30px ${T}`; c.fillStyle = col; c.fillText(t.toUpperCase(), x, y); };
+  // título
+  const title = `MI ${MES[a.getMonth()].toUpperCase()}`;
+  c.save(); c.translate(64, 150); c.rotate(-0.04);
+  fitFont(c, title, W - 150, 140, 70, D); const tw = c.measureText(title).width;
+  c.fillStyle = '#D7263D'; c.fillRect(-16, 10, tw + 32, 52);
+  c.fillStyle = INK; c.fillText(title, 0, 50);
+  c.font = `800 36px ${T}`; c.fillText(`${a.getFullYear()} · resumen del mes`, 4, 112);
+  c.restore();
+  // personaje
+  if(hero){ const hh = 620, hw = hero.width/hero.height*hh, hx = W - hw - 40, hy = 230;
+    c.save(); c.translate(hx + hw/2, hy + hh/2); c.rotate(mood.m==='crisis' ? -0.12 : 0.08);
+    for(const [dx,dy] of [[-10,0],[10,0],[0,-10],[0,10],[-7,-7],[7,7],[-7,7],[7,-7]]) { c.globalCompositeOperation = 'source-over'; }
+    c.shadowColor = '#fff'; c.shadowBlur = 0;
+    for(const [dx,dy] of [[-9,0],[9,0],[0,-9],[0,9],[-6,-6],[6,6],[-6,6],[6,-6]]){ c.shadowOffsetX = dx; c.shadowOffsetY = dy; c.drawImage(hero, -hw/2, -hh/2, hw, hh); }
+    c.shadowColor = 'transparent'; c.drawImage(hero, -hw/2, -hh/2, hw, hh); c.restore();
+    // globo de texto
+    c.font = `800 30px ${T}`; const lines = []; let line = '';
+    for(const w of MOOD_END[mood.m].split(' ')){ if(line && c.measureText(line+w).width > 410){ lines.push(line); line=''; } line += w+' '; } lines.push(line);
+    const bh = 40 + lines.length*40;
+    c.save(); c.translate(W - 520, 850); c.rotate(-0.03); rrect(c, 0, 0, 470, bh, 30); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 6; c.strokeStyle = INK; c.stroke();
+    c.fillStyle = INK; lines.forEach((ln,i) => c.fillText(ln.trim(), 26, 52 + i*40)); c.restore();
+  }
+  // gastaste
+  card(60, 260, 560, 300, -0.05, INK, () => {
+    label('Gastaste', 40, 70, '#68C5DB');
+    fitFont(c, money(out), 490, 88, 40, D); c.fillStyle = '#fff'; c.fillText(money(out), 36, 180);
+    c.font = `800 30px ${T}`; c.fillStyle = pct==null ? '#cfcfcf' : pct > 0 ? '#FF8A99' : '#68C5DB';
+    c.fillText(pct==null ? 'primer mes registrado' : `${pct>0?'▲':'▼'} ${Math.abs(pct)}% vs mes anterior`, 40, 250);
+  });
+  tape(600, 300, 130, 0.5);
+  // ingresos y ahorro
+  card(60, 640, 340, 220, 0.04, '#0197F6', () => { label('Ingresos', 32, 62, '#fff'); fitFont(c, money(inc), 285, 56, 28, D); c.fillStyle = '#fff'; c.fillText(money(inc), 30, 150); });
+  card(440, 1000, 330, 220, -0.04, '#D7263D', () => { label('Ahorraste', 32, 62, '#fff'); const st = (sv<0?'−':'')+money(Math.abs(sv)); fitFont(c, st, 275, 56, 28, D); c.fillStyle = '#fff'; c.fillText(st, 30, 150); });
+  tape(230, 640, 130, 0.3, 'rgba(215,38,61,.55)');
+  // categorías
+  card(60, 940, 340, 470, -0.03, '#fff', () => {
+    label('En qué se fue', 30, 60, INK);
+    cats.forEach(([id,v],i) => { const y = 100 + i*88, ic = icons[i];
+      if(ic) c.drawImage(ic, 26, y, 66, 66);
+      c.font = `800 28px ${T}`; c.fillStyle = INK; c.fillText(fitText(c, catById(id).n, 150), 104, y+30);
+      c.font = `700 26px ${T}`; c.fillStyle = '#6b6470'; c.fillText(`${Math.round(v/(out||1)*100)}%`, 104, y+62);
+      c.fillStyle = catById(id).c; rrect(c, 190, y+44, Math.max(10, 120*v/(cats[0][1]||1)), 18, 9); c.fill(); });
+    if(!cats.length){ c.font = `700 28px ${T}`; c.fillStyle = '#6b6470'; c.fillText('Sin gastos', 30, 130); }
+  });
+  // top 3
+  card(440, 1290, 580, 330, 0.03, '#68C5DB', () => {
+    label('Top 3 lugares', 34, 62, INK);
+    top.forEach(([k,v],i) => { const y = 120 + i*68;
+      c.fillStyle = ['#D7263D','#0197F6','#fff'][i]; c.beginPath(); c.arc(56, y-10, 26, 0, 7); c.fill(); c.lineWidth = 5; c.strokeStyle = INK; c.stroke();
+      c.font = `34px ${D}`; c.fillStyle = i<2 ? '#fff' : INK; c.textAlign = 'center'; c.fillText(String(i+1), 56, y+2); c.textAlign = 'left';
+      c.font = `800 30px ${T}`; c.fillStyle = INK; c.fillText(fitText(c, k, 290), 98, y);
+      c.font = `800 28px ${T}`; c.textAlign = 'right'; c.fillText(money(v), 548, y); c.textAlign = 'left'; });
+    if(!top.length){ c.font = `700 28px ${T}`; c.fillStyle = INK; c.fillText('—', 34, 130); }
+  });
+  tape(900, 1292, 150, 0.35);
+  // datos curiosos
+  card(60, 1500, 340, 300, 0.05, '#fff', () => {
+    label('Día más caro', 30, 60, '#6b6470');
+    c.font = `60px ${D}`; c.fillStyle = INK; c.fillText(maxDay ? `${maxDay[0]} ${MES[a.getMonth()].slice(0,3)}` : '—', 28, 140);
+    c.font = `800 30px ${T}`; c.fillStyle = '#D7263D'; c.fillText(maxDay ? money(maxDay[1]) : '', 30, 190);
+    c.font = `800 28px ${T}`; c.fillStyle = INK; c.fillText(`${outs.length} compras`, 30, 250);
+  });
+  card(440, 1700, 580, 150, -0.02, '#FFF9F0', () => {
+    c.font = `56px ${D}`; c.fillStyle = INK; c.fillText(String(missOk), 34, 100);
+    const nw = c.measureText(String(missOk)).width; c.font = `800 30px ${T}`; const lt = missOk===1 ? 'misión lograda' : 'misiones logradas'; c.fillText(lt, 52 + nw, 92);
+    const x0 = 52 + nw + c.measureText(lt).width + 40;
+    for(let i=0;i<Math.min(missOk,5);i++){ c.fillStyle = ['#D7263D','#0197F6','#68C5DB','#141414','#B90000'][i]; c.beginPath(); c.arc(x0 + i*34, 82, 20, 0, 7); c.fill(); c.lineWidth = 4; c.strokeStyle = '#fff'; c.stroke(); }
+  });
+  c.font = `800 26px ${T}`; c.fillStyle = '#9a9a9a'; c.textAlign = 'center'; c.fillText('hecho con Gastos · Monedita', W/2, H - 22); c.textAlign = 'left';
+  return cv.toDataURL('image/png');
+}
+let posterURL = null, posterRef = null;
+async function openPoster(ref){
+  posterRef = monthStart(ref); posterURL = null;
+  $('posterTitle').textContent = `Afiche de ${MES[posterRef.getMonth()]}`;
+  $('posterImg').removeAttribute('src'); $('posterImg').alt = 'Creando…';
+  sheet('posterSheet', true);
+  try{ posterURL = await makePoster(posterRef); $('posterImg').src = posterURL; }catch(e){ toast('No pude crear el afiche'); }
+}
+$('posterSave').onclick = () => {
+  if(!posterURL) return;
+  const name = `gastos-${monthKey(posterRef)}.png`;
+  if(NATIVE && Android.saveImage){ toast(Android.saveImage(name, posterURL.split(',')[1], false) || 'Guardado en la galería'); return; }
+  const a = document.createElement('a'); a.href = posterURL; a.download = name; a.click();
+};
+$('posterShare').onclick = () => {
+  if(!posterURL) return;
+  if(NATIVE && Android.saveImage){ Android.saveImage(`gastos-${monthKey(posterRef)}.png`, posterURL.split(',')[1], true); return; }
+  $('posterSave').click();
+};
 
 /* ---- Gastos fijos ----
    S.fixed = {id: {name, key, amt, cur, day, cat, pay}}
@@ -1722,7 +1907,7 @@ function renderBanner(now){
   $('bannerSlot').innerHTML = html;
 }
 const bannerHTML = (k, title, tot, p) => `<div class="banner"><div>${title}<b class="d num">${money(tot)}</b></div>
-  <button data-open="${p}">Ver balance</button><button class="x" data-dismiss="${k}" aria-label="Cerrar">×</button></div>`;
+  ${p==='month' ? '<button data-poster="1">Ver afiche</button>' : `<button data-open="${p}">Ver balance</button>`}<button class="x" data-dismiss="${k}" aria-label="Cerrar">×</button></div>`;
 
 /* ================= Balance (dashboard) ================= */
 let bP='week', bOff=0;
@@ -1747,6 +1932,9 @@ function renderBalance(){
     $('pLabel').textContent = bOff===0 ? 'Esta semana' : bOff===-1 ? 'Semana pasada' : `${a.getDate()} ${MES[a.getMonth()].slice(0,3)} – ${e.getDate()} ${MES[e.getMonth()].slice(0,3)}`;
   } else $('pLabel').textContent = cap(MES[a.getMonth()]) + (a.getFullYear()!==now.getFullYear()?' '+a.getFullYear():'');
   $('nextP').style.visibility = bOff>=0 ? 'hidden':'visible';
+  $('posterBtn').style.display = bP==='month' ? '' : 'none';
+  $('posterBtn').textContent = `CREAR AFICHE DE ${MES[a.getMonth()].toUpperCase()}`;
+  $('posterBtn').onclick = () => openPoster(a);
 
   const list = inRange(a,b), prev = inRange(pa,a);
   const tot = spent(list), inc = earned(list), pTot = spent(prev), pInc = earned(prev);
@@ -1833,7 +2021,7 @@ function renderPace(a, b, pa, list, prev){
 function renderDays(a, b, list){
   const N = Math.round((+b - +a)/864e5), days = [], todayK = +dayStart(new Date());
   for(let i=0;i<N;i++){ const d = addDays(a,i), l = list.filter(t => t.ts>=+d && t.ts<+addDays(d,1)); days.push({d, l, v: spent(l)}); }
-  const max = Math.max(1, ...days.map(x=>x.v)), maxI = days.findIndex(x => x.v===max);
+  const max = Math.max(1, ...days.map(x=>x.v)), maxI = Math.max(0, days.findIndex(x => x.v===max));
   if(BSEL.day==null || BSEL.day>=N) BSEL.day = days.findIndex(x => +x.d===todayK) >= 0 && days.find(x => +x.d===todayK).v ? days.findIndex(x => +x.d===todayK) : maxI;
   const W = 340, H = 150, T = 18, B = 18, gap = N>10 ? 2 : 8, bw = (W - gap*(N-1))/N;
   const y = v => T + (1 - v/max) * (H-T-B);
@@ -2550,6 +2738,7 @@ $('periodSeg').onclick = e => { const b=e.target.closest('button'); if(!b) retur
 $('bannerSlot').onclick = e => {
   const d = e.target.closest('[data-dismiss]'); if(d){ S.dismissed[d.dataset.dismiss]=1; save(); render(); return; }
   const o = e.target.closest('[data-open]'); if(o){ setPeriod(o.dataset.open,-1); showView('balance'); }
+  if(e.target.closest('[data-poster]')) openPoster(addMonths(monthStart(new Date()),-1));
 };
 document.addEventListener('visibilitychange', () => { if(!document.hidden){ S = load(); render(); syncSms(); refreshRate(); swSync(); } });
 
@@ -2587,6 +2776,7 @@ if(!BGQ.includes('bg=')) refreshRate();
   else if(q.get('add')) openAdd(null, {pay: q.get('add')==='cash' ? 'cash' : undefined, cat: CATS.some(c=>c.id===q.get('cat')) ? q.get('cat') : null});
   else if(q.get('income')) openAdd(null, {type:'in'});
   else if(q.get('paste')) { renderSmsAuto(); sheet('smsSheet', true); }
+  else if(q.get('poster')) openPoster(addMonths(monthStart(new Date()),-1));
   else if(q.get('edit')){ const t = S.tx.find(x => x.id===q.get('edit')); if(t) openAdd(t); }
   else if(q.get('view')==='misiones') showView('misiones');
   else if(q.get('view')==='balance'){ setPeriod(q.get('p')==='month'?'month':'week', +(q.get('off')||0)); showView('balance'); }

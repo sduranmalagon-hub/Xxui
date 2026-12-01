@@ -309,6 +309,34 @@ public class MainActivity extends Activity {
             WidgetData.save(MainActivity.this, json);
         }
 
+        /** Guarda una imagen (base64 PNG) en Imágenes/Gastos; si share=true, abre el menú de compartir. */
+        @JavascriptInterface
+        public String saveImage(String name, String b64, boolean share) {
+            try {
+                byte[] bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+                v.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Gastos");
+                Uri u = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                if (u == null) return "No se pudo guardar";
+                try (OutputStream os = getContentResolver().openOutputStream(u)) { os.write(bytes); }
+                if (share) {
+                    final Uri fu = u;
+                    runOnUiThread(() -> {
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType("image/png");
+                        i.putExtra(Intent.EXTRA_STREAM, fu);
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(i, "Compartir afiche"));
+                    });
+                }
+                return "Guardado en Imágenes/Gastos";
+            } catch (Exception e) {
+                return "No se pudo guardar";
+            }
+        }
+
         /** Copia de seguridad: crea o reemplaza Descargas/Gastos/gastos-respaldo.json. */
         @JavascriptInterface
         public String saveBackup(String json) {
